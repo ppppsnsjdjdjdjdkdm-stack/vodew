@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Clapperboard, Plus, Sparkles, Trash2 } from 'lucide-react';
-import type { ProjectData } from '../types/studio';
+import type { LanguageId, ProjectData } from '../types/studio';
+import { getStrings } from '../utils/i18n';
 import { formatArabicDuration } from '../utils/timingEngine';
 import { SceneStageCanvas } from './SceneStageCanvas';
 
 interface ProjectsDashboardProps {
+  language: LanguageId;
   projects: ProjectData[];
   onOpenProject: (project: ProjectData) => void;
   onCreateProject: (name: string) => void;
@@ -12,16 +14,8 @@ interface ProjectsDashboardProps {
   onDeleteProject: (projectId: string) => void;
 }
 
-const STEP_NAMES: Record<number, string> = {
-  1: 'الفكرة والسكريبت',
-  2: 'الصوت والتوقيت',
-  3: 'هندسة المشاهد',
-  4: 'مشاهد التكوين',
-  5: 'المؤثرات الصوتية',
-  6: 'التصدير النهائي',
-};
-
 export function ProjectsDashboard({
+  language,
   projects,
   onOpenProject,
   onCreateProject,
@@ -30,6 +24,7 @@ export function ProjectsDashboard({
 }: ProjectsDashboardProps) {
   const [showNewForm, setShowNewForm] = useState(false);
   const [newTitle, setNewTitle] = useState('');
+  const s = getStrings(language);
 
   const handleSubmitNew = (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,13 +37,10 @@ export function ProjectsDashboard({
 
   return (
     <main className="mx-auto max-w-[1440px] px-4 py-8 lg:px-6">
-      {/* Top Action Row */}
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text-primary)]">مشاريع كودكت</h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            أنتج فيديوهات أنيميشن ثنائية الأبعاد احترافية بالكود بالكامل عبر 6 خطوات إشرافية متسلسلة.
-          </p>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">{s.dashboard.title}</h1>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">{s.dashboard.subtitle}</p>
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
@@ -58,7 +50,7 @@ export function ProjectsDashboard({
             className="flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap shrink-0"
           >
             <Plus className="h-4 w-4" />
-            <span>مشروع جديد</span>
+            <span>{s.dashboard.newProject}</span>
           </button>
 
           <button
@@ -67,12 +59,11 @@ export function ProjectsDashboard({
             className="flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] whitespace-nowrap shrink-0"
           >
             <Sparkles className="h-4 w-4 text-[var(--accent)]" />
-            <span>مشروع تجريبي</span>
+            <span>{s.dashboard.demoProject}</span>
           </button>
         </div>
       </div>
 
-      {/* New Project Form Panel */}
       {showNewForm && (
         <form
           onSubmit={handleSubmitNew}
@@ -84,14 +75,14 @@ export function ProjectsDashboard({
                 htmlFor="new-project-name"
                 className="mb-1.5 block text-sm font-semibold text-[var(--text-primary)]"
               >
-                اسم المشروع الجديد
+                {s.dashboard.newProjectLabel}
               </label>
               <input
                 id="new-project-name"
                 type="text"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="مثال: قصة المبرمج الذي بنى مدينة كاملة في 24 ساعة"
+                placeholder={s.dashboard.newProjectPlaceholder}
                 className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
                 autoFocus
               />
@@ -102,27 +93,26 @@ export function ProjectsDashboard({
                 disabled={!newTitle.trim()}
                 className="rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-45 whitespace-nowrap"
               >
-                إنشاء والبدء
+                {s.dashboard.createAndStart}
               </button>
               <button
                 type="button"
                 onClick={() => setShowNewForm(false)}
                 className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] whitespace-nowrap"
               >
-                إلغاء
+                {s.dashboard.cancel}
               </button>
             </div>
           </div>
         </form>
       )}
 
-      {/* Projects Grid */}
       {projects.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-16 text-center">
           <Clapperboard className="mx-auto mb-3 h-10 w-10 text-[var(--text-muted)]" />
-          <h2 className="text-lg font-bold text-[var(--text-primary)]">لا توجد مشاريع بعد</h2>
+          <h2 className="text-lg font-bold text-[var(--text-primary)]">{s.dashboard.emptyTitle}</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-[var(--text-secondary)]">
-            ابدأ بإنشاء مشروع جديد من الصفر أو افتح المشروع التجريبي لاستكشاف جميع مراحل الإنتاج الست.
+            {s.dashboard.emptyDesc}
           </p>
           <div className="mt-5 flex justify-center gap-3">
             <button
@@ -130,14 +120,14 @@ export function ProjectsDashboard({
               onClick={() => setShowNewForm(true)}
               className="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-fg)]"
             >
-              + مشروع جديد
+              + {s.dashboard.newProject}
             </button>
             <button
               type="button"
               onClick={onCreateDemoProject}
               className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)]"
             >
-              مشروع تجريبي
+              {s.dashboard.demoProject}
             </button>
           </div>
         </div>
@@ -157,7 +147,6 @@ export function ProjectsDashboard({
                 key={project.id}
                 className="flex flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--border-strong)]"
               >
-                {/* 16:9 Scene Thumbnail */}
                 <div className="p-2.5 pb-0">
                   {firstScene ? (
                     <SceneStageCanvas scene={firstScene} localProgress={0.45} />
@@ -168,7 +157,6 @@ export function ProjectsDashboard({
                   )}
                 </div>
 
-                {/* Card Body */}
                 <div className="flex flex-1 flex-col justify-between p-4">
                   <div>
                     <h2 className="line-clamp-1 text-base font-bold text-[var(--text-primary)]">
@@ -176,41 +164,46 @@ export function ProjectsDashboard({
                     </h2>
 
                     <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-secondary)] tabular-nums">
-                      <span>{STEP_NAMES[project.currentStep] || project.statusLabel}</span>
+                      <span>{s.steps[project.currentStep] || project.statusLabel}</span>
                       <span aria-hidden="true">·</span>
-                      <span>{project.scenes.length} مقطع</span>
+                      <span>
+                        {project.scenes.length} {s.dashboard.clipUnit}
+                      </span>
                       <span aria-hidden="true">·</span>
                       <span>{formatArabicDuration(duration)}</span>
                     </div>
 
                     <div className="mt-1 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                      <span>آخر تحديث: {project.updatedAt}</span>
+                      <span>
+                        {s.dashboard.lastUpdated} {project.updatedAt}
+                      </span>
                       {project.videoReady && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-semibold text-[var(--success)]">فيديو جاهز ✓</span>
+                          <span className="font-semibold text-[var(--success)]">
+                            {s.dashboard.readyBadge}
+                          </span>
                         </>
                       )}
                     </div>
                   </div>
 
-                  {/* Card Footer Buttons */}
                   <div className="mt-4 flex items-center justify-between gap-2 pt-3 border-t border-[var(--border-subtle)]">
                     <button
                       type="button"
                       onClick={() => onOpenProject(project)}
                       className="flex-1 rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-bold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
                     >
-                      فتح المشروع
+                      {s.dashboard.openProject}
                     </button>
                     <button
                       type="button"
                       onClick={() => onDeleteProject(project.id)}
-                      aria-label={`حذف مشروع ${project.name}`}
+                      aria-label={`${s.dashboard.deleteProject} ${project.name}`}
                       className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--danger)] hover:text-[var(--danger)] whitespace-nowrap"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                      <span>حذف</span>
+                      <span>{s.dashboard.deleteProject}</span>
                     </button>
                   </div>
                 </div>

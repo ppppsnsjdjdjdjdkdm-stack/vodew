@@ -10,17 +10,17 @@ import { Step4CodeAndVision } from './components/steps/Step4CodeAndVision';
 import { Step5SfxStudio } from './components/steps/Step5SfxStudio';
 import { Step6RenderExport } from './components/steps/Step6RenderExport';
 import { createDemoProject } from './data/demoProject';
-import type { ProjectData, ThemeId, WorkflowStep } from './types/studio';
+import type { LanguageId, ProjectData, ThemeId, WorkflowStep } from './types/studio';
 
-function createBlankProject(name: string): ProjectData {
+function createBlankProject(name: string, language: LanguageId): ProjectData {
   return {
     id: `proj-${Date.now()}`,
     name,
     currentStep: 1,
     completedSteps: [],
-    statusLabel: 'الفكرة والسكريبت',
+    statusLabel: language === 'ar' ? 'الفكرة والسكريبت' : 'Idea & Script',
     videoReady: false,
-    updatedAt: new Date().toLocaleDateString('ar-SA'),
+    updatedAt: new Date().toLocaleDateString(language === 'ar' ? 'ar-SA' : 'en-US'),
     thumbnailType: 'city_street',
     ideaTopic: name,
     scriptRaw: '',
@@ -49,6 +49,11 @@ export default function App() {
     return 'midnight';
   });
 
+  const [language, setLanguage] = useState<LanguageId>(() => {
+    const saved = localStorage.getItem('codecut-language');
+    return saved === 'en' ? 'en' : 'ar';
+  });
+
   const [projects, setProjects] = useState<ProjectData[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -63,12 +68,39 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    localStorage.setItem('codecut-language', language);
+  }, [language]);
+
+  const handleLanguageChange = useCallback((nextLang: LanguageId) => {
+    setLanguage(nextLang);
+    fetch('/api/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ language: nextLang }),
+    }).catch(() => {
+      // ignore offline error; localStorage still holds selection
+    });
+  }, []);
+
+  useEffect(() => {
     const loadInitial = async () => {
       try {
-        const res = await fetch('/api/projects');
-        const list = (await res.json()) as ProjectData[];
+        const [projRes, settingsRes] = await Promise.all([
+          fetch('/api/projects'),
+          fetch('/api/settings').catch(() => null),
+        ]);
+        const list = (await projRes.json()) as ProjectData[];
         const safeList = Array.isArray(list) && list.length > 0 ? list : [createDemoProject()];
         setProjects(safeList);
+
+        if (settingsRes && settingsRes.ok) {
+          const serverSettings = (await settingsRes.json()) as { language?: LanguageId };
+          if (serverSettings.language === 'en' || serverSettings.language === 'ar') {
+            setLanguage(serverSettings.language);
+          }
+        }
 
         const params = new URLSearchParams(window.location.search);
         if (params.get('autostart') === '1' && safeList[0]) {
@@ -111,14 +143,14 @@ export default function App() {
           const updated: ProjectData = {
             ...p,
             ...patch,
-            updatedAt: new Date().toLocaleDateString('ar-SA'),
+            updatedAt: new Date().toLocaleDateString(language === 'ar' ? 'ar-SA' : 'en-US'),
           };
           persistProject(updated);
           return updated;
         }),
       );
     },
-    [activeProjectId, persistProject],
+    [activeProjectId, language, persistProject],
   );
 
   const goToStep = (step: WorkflowStep, markPreviousComplete?: WorkflowStep) => {
@@ -132,7 +164,7 @@ export default function App() {
   };
 
   const handleCreateProject = async (name: string) => {
-    const newProj = createBlankProject(name);
+    const newProj = createBlankProject(name, language);
     setProjects((prev) => [newProj, ...prev]);
     setActiveProjectId(newProj.id);
     await fetch('/api/projects', {
@@ -162,6 +194,8 @@ export default function App() {
       <TopHeader
         theme={theme}
         onThemeChange={setTheme}
+        language={language}
+        onLanguageChange={handleLanguageChange}
         activeProjectName={activeProject?.name}
         saveStatus={saveStatus}
         onBackToDashboard={() => setActiveProjectId(null)}
@@ -170,10 +204,11 @@ export default function App() {
 
       {loading ? (
         <div className="mx-auto max-w-[1440px] px-6 py-16 text-center text-sm text-[var(--text-secondary)]">
-          جاري تحميل استوديو كودكت...
+          {language === 'ar' ? 'جاري تحميل استوديو كودكت...' : 'Loading CodeCut Studio...'}
         </div>
       ) : !activeProject ? (
         <ProjectsDashboard
+          language={language}
           projects={projects}
           onOpenProject={(proj) => setActiveProjectId(proj.id)}
           onCreateProject={handleCreateProject}
@@ -183,6 +218,7 @@ export default function App() {
       ) : (
         <>
           <StepperBar
+            language={language}
             currentStep={activeProject.currentStep}
             completedSteps={activeProject.completedSteps}
             onSelectStep={(step) => goToStep(step)}
@@ -246,6 +282,8 @@ export default function App() {
         activeProject={activeProject}
         theme={theme}
         onThemeChange={setTheme}
+        language={language}
+        onLanguageChange={handleLanguageChange}
       />
     </div>
   );

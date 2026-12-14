@@ -1,8 +1,10 @@
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import type { DeltaUpdateInfo, LogEntry, StudioSettings, ToolCheckResult } from '../src/types/studio';
+import { pickHighestVersionCandidate } from '../src/utils/versionCompare';
 
 const execFileAsync = promisify(execFile);
 
@@ -25,19 +27,25 @@ export function ensureDataDirs() {
 
 export function getDefaultSettings(): StudioSettings {
   return {
+    language: 'ar',
+    aiProvider: 'gemini',
+    openaiBaseUrl: process.env.OPENAI_BASE_URL || 'http://localhost:11434/v1',
+    openaiModel: 'gpt-4o-mini',
+    openaiKeyConfigured: Boolean(process.env.OPENAI_API_KEY),
     githubRepo: 'codecut-studio/codecut',
     githubBranch: 'main',
     exportResolution: '1920x1080',
     exportFps: 30,
     toolPaths: {
       node: 'node',
-      python: 'python3',
+      python: process.platform === 'win32' ? 'python' : 'python3',
       ffmpeg: 'ffmpeg',
       ffprobe: 'ffprobe',
       autoEditor: 'auto-editor',
       manim: 'manim',
       hyperframes: 'hyperframes',
     },
+    boundToolVersions: {},
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
     activeTextModel: 'gemini-4-hydrogen',
     activeVisionModel: 'gemini-4-neon',
@@ -57,7 +65,9 @@ export function loadSettings(): StudioSettings {
       ...defaults,
       ...parsed,
       toolPaths: { ...defaults.toolPaths, ...(parsed.toolPaths || {}) },
+      boundToolVersions: { ...defaults.boundToolVersions, ...(parsed.boundToolVersions || {}) },
       geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+      openaiKeyConfigured: Boolean(process.env.OPENAI_API_KEY),
     };
   } catch {
     return defaults;
@@ -70,7 +80,9 @@ export function saveSettings(partial: Partial<StudioSettings>): StudioSettings {
     ...current,
     ...partial,
     toolPaths: { ...current.toolPaths, ...(partial.toolPaths || {}) },
+    boundToolVersions: { ...current.boundToolVersions, ...(partial.boundToolVersions || {}) },
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+    openaiKeyConfigured: Boolean(process.env.OPENAI_API_KEY),
   };
   fs.writeFileSync(SETTINGS_FILE, JSON.stringify(merged, null, 2), 'utf8');
   return merged;
@@ -107,83 +119,303 @@ export function appendLog(
   return entry;
 }
 
-async function probeBinary(
+async function discoverBinaryCandidates(
+  preferredCmd: string,
+  names: string[],
+  extraDirs: string[] = [],
+): Promise<string[]> {
+  const found = new Set<string>();
+  if (preferredCmd) found.add(preferredCmd);
+
+  const locator = process.platform === 'win32' ? 'where' : 'which';
+  const locatorArgs = process.platform === 'win32' ? [] : ['-a'];
+
+  for (const name of names) {
+    try {
+      const { stdout } = await execFileAsync(locator, [...locatorArgs, name], { timeout: 2000 });
+      stdout
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .forEach((p) => found.add(p));
+    } catch {
+      // ignore missing name
+    }
+  }
+
+  for (const dir of extraDirs) {
+    if (!dir || !fs.existsSync(dir)) continue;
+    for (const name of names) {
+      const candidate = path.join(dir, name);
+      if (fs.existsSync(candidate)) found.add(candidate);
+      if (process.platform === 'win32') {
+        const exe = path.join(dir, `${name}.exe`);
+        const cmd = path.join(dir, `${name}.cmd`);
+        if (fs.existsSync(exe)) found.add(exe);
+        if (fs.existsSync(cmd)) found.add(cmd);
+      }
+    }
+  }
+
+  return Array.from(found);
+}
+
+async function probeCandidate(
   cmd: string,
   args: string[],
-): Promise<{ installed: boolean; version: string; path: string }> {
+): Promise<{ path: string; version: string } | null> {
   try {
-    const { stdout: whichOut } = await execFileAsync('which', [cmd], { timeout: 2500 }).catch(
-      () => ({ stdout: cmd }),
-    );
-    const { stdout, stderr } = await execFileAsync(cmd, args, { timeout: 4000 });
-    const raw = (stdout || stderr || '').trim().split('\n')[0] || 'مثبّت';
-    return {
-      installed: true,
-      version: raw.slice(0, 64),
-      path: whichOut.trim() || cmd,
-    };
+    const { stdout, stderr } = await execFileAsync(cmd, args, { timeout: 3500 });
+    const raw = (stdout || stderr || '').trim().split(/\r?\n/)[0] || '';
+    if (!raw) return null;
+    return { path: cmd, version: raw.slice(0, 64) };
   } catch {
-    return { installed: false, version: 'غير مثبت', path: '' };
+    return null;
   }
 }
 
+function getSystemExtraDirs(): string[] {
+  const home = os.homedir();
+  const dirs = [
+    path.join(process.cwd(), 'node_modules', '.bin'),
+    path.join(home, '.local', 'bin'),
+    '/usr/local/bin',
+    '/usr/bin',
+  ];
+  if (process.platform === 'win32') {
+    const localAppData = process.env.LOCALAPPDATA || '';
+    const appData = process.env.APPDATA || '';
+    dirs.push(
+      'C:\\Program Files\\nodejs',
+      'C:\\ffmpeg\\bin',
+      path.join(appData, 'npm'),
+      path.join(localAppData, 'Programs', 'Python', 'Python313'),
+      path.join(localAppData, 'Programs', 'Python', 'Python312'),
+      path.join(localAppData, 'Programs', 'Python', 'Python311'),
+      path.join(localAppData, 'Programs', 'Python', 'Python312', 'Scripts'),
+      path.join(localAppData, 'Programs', 'Python', 'Python311', 'Scripts'),
+    );
+  }
+  return dirs;
+}
+
+async function scanSingleTool(
+  preferred: string,
+  names: string[],
+  versionArgs: string[],
+  extraDirs: string[],
+): Promise<{
+  installed: boolean;
+  path: string;
+  version: string;
+  candidateCount: number;
+}> {
+  const candidates = await discoverBinaryCandidates(preferred, names, extraDirs);
+  const probed = await Promise.all(candidates.map((c) => probeCandidate(c, versionArgs)));
+  const valid = probed.filter((x): x is { path: string; version: string } => Boolean(x));
+
+  if (valid.length === 0) {
+    return { installed: false, path: '', version: 'غير مثبت', candidateCount: 0 };
+  }
+
+  const best = pickHighestVersionCandidate(valid) || valid[0];
+  return {
+    installed: true,
+    path: best.path,
+    version: best.version,
+    candidateCount: valid.length,
+  };
+}
+
 export async function checkEnvironmentTools(settings: StudioSettings): Promise<ToolCheckResult[]> {
+  const extraDirs = getSystemExtraDirs();
   const [nodeRes, pyRes, ffmpegRes, ffprobeRes, autoEdRes, manimRes, hfRes] = await Promise.all([
-    probeBinary(settings.toolPaths.node || 'node', ['--version']),
-    probeBinary(settings.toolPaths.python || 'python3', ['--version']),
-    probeBinary(settings.toolPaths.ffmpeg || 'ffmpeg', ['-version']),
-    probeBinary(settings.toolPaths.ffprobe || 'ffprobe', ['-version']),
-    probeBinary(settings.toolPaths.autoEditor || 'auto-editor', ['--version']),
-    probeBinary(settings.toolPaths.manim || 'manim', ['--version']),
-    probeBinary(settings.toolPaths.hyperframes || 'hyperframes', ['--version']),
+    scanSingleTool(settings.toolPaths.node, ['node'], ['--version'], extraDirs),
+    scanSingleTool(
+      settings.toolPaths.python,
+      ['python3', 'python3.13', 'python3.12', 'python3.11', 'python'],
+      ['--version'],
+      extraDirs,
+    ),
+    scanSingleTool(settings.toolPaths.ffmpeg, ['ffmpeg'], ['-version'], extraDirs),
+    scanSingleTool(settings.toolPaths.ffprobe, ['ffprobe'], ['-version'], extraDirs),
+    scanSingleTool(settings.toolPaths.autoEditor, ['auto-editor'], ['--version'], extraDirs),
+    scanSingleTool(settings.toolPaths.manim, ['manim'], ['--version'], extraDirs),
+    scanSingleTool(settings.toolPaths.hyperframes, ['hyperframes'], ['--version'], extraDirs),
   ]);
 
   return [
     {
       id: 'node',
       name: 'Node.js',
-      ...nodeRes,
+      installed: nodeRes.installed,
+      boundPermanently: Boolean(settings.boundToolVersions.node && nodeRes.installed),
+      candidateCount: nodeRes.candidateCount,
+      canAutoInstall: false,
+      version: nodeRes.version,
+      path: nodeRes.path,
       installCmd: 'https://nodejs.org (v20+)',
       description: 'بيئة تشغيل الخادم وتصيير مشاهد الويب',
     },
     {
       id: 'python',
       name: 'Python 3',
-      ...pyRes,
-      installCmd: 'sudo apt install python3 python3-pip',
+      installed: pyRes.installed,
+      boundPermanently: Boolean(settings.boundToolVersions.python && pyRes.installed),
+      candidateCount: pyRes.candidateCount,
+      canAutoInstall: false,
+      version: pyRes.version,
+      path: pyRes.path,
+      installCmd: process.platform === 'win32' ? 'winget install Python.Python.3.12' : 'sudo apt install python3 python3-pip',
       description: 'بيئة تشغيل سكريبتات Manim ومعالجة الصوت',
     },
     {
       id: 'ffmpeg',
       name: 'FFmpeg & FFprobe',
       installed: ffmpegRes.installed && ffprobeRes.installed,
+      boundPermanently: Boolean(settings.boundToolVersions.ffmpeg && ffmpegRes.installed),
+      candidateCount: ffmpegRes.candidateCount,
+      canAutoInstall: process.platform === 'win32',
       version: ffmpegRes.installed ? ffmpegRes.version : 'غير مثبت',
       path: ffmpegRes.path || ffprobeRes.path,
-      installCmd: 'sudo apt install ffmpeg  |  winget install Gyan.FFmpeg',
+      installCmd: process.platform === 'win32' ? 'winget install Gyan.FFmpeg' : 'sudo apt install ffmpeg',
       description: 'استخراج المدة الدقيقة، دمج المسارات، والرندر النهائي 1920x1080',
     },
     {
       id: 'auto-editor',
       name: 'Auto-Editor',
-      ...autoEdRes,
+      installed: autoEdRes.installed,
+      boundPermanently: Boolean(settings.boundToolVersions.autoEditor && autoEdRes.installed),
+      candidateCount: autoEdRes.candidateCount,
+      canAutoInstall: true,
+      version: autoEdRes.version,
+      path: autoEdRes.path,
       installCmd: 'pip install auto-editor',
       description: 'قصّ فترات الصمت تلقائياً من التعليق الصوتي قبل التوقيت',
     },
     {
       id: 'manim',
       name: 'Manim',
-      ...manimRes,
+      installed: manimRes.installed,
+      boundPermanently: Boolean(settings.boundToolVersions.manim && manimRes.installed),
+      candidateCount: manimRes.candidateCount,
+      canAutoInstall: true,
+      version: manimRes.version,
+      path: manimRes.path,
       installCmd: 'pip install manim',
       description: 'محرك الرسوم المتحركة الهندسية والبيانية بلغة بايثون',
     },
     {
       id: 'hyperframes',
       name: 'HyperFrames',
-      ...hfRes,
+      installed: hfRes.installed,
+      boundPermanently: Boolean(settings.boundToolVersions.hyperframes && hfRes.installed),
+      candidateCount: hfRes.candidateCount,
+      canAutoInstall: true,
+      version: hfRes.version,
+      path: hfRes.path,
       installCmd: 'npm install -g hyperframes',
-      description: 'تصيير مشاهد HTML/CSS/SVG/GSAP/Canvas بدقة 60fps (يعمل أيضاً عبر محرك الاستوديو المدمج)',
+      description: 'تصيير مشاهد HTML/CSS/SVG/GSAP/Canvas بدقة 60fps',
     },
   ];
+}
+
+export async function scanAndBindHighestToolVersions(
+  currentSettings: StudioSettings,
+): Promise<{ settings: StudioSettings; tools: ToolCheckResult[] }> {
+  const tools = await checkEnvironmentTools(currentSettings);
+  const nextPaths = { ...currentSettings.toolPaths };
+  const nextVersions = { ...currentSettings.boundToolVersions };
+
+  for (const t of tools) {
+    if (!t.installed || !t.path) continue;
+    if (t.id === 'node') {
+      nextPaths.node = t.path;
+      nextVersions.node = t.version;
+    } else if (t.id === 'python') {
+      nextPaths.python = t.path;
+      nextVersions.python = t.version;
+    } else if (t.id === 'ffmpeg') {
+      nextPaths.ffmpeg = t.path;
+      nextPaths.ffprobe = t.path.replace(/ffmpeg(\.exe)?$/i, 'ffprobe$1');
+      nextVersions.ffmpeg = t.version;
+    } else if (t.id === 'auto-editor') {
+      nextPaths.autoEditor = t.path;
+      nextVersions.autoEditor = t.version;
+    } else if (t.id === 'manim') {
+      nextPaths.manim = t.path;
+      nextVersions.manim = t.version;
+    } else if (t.id === 'hyperframes') {
+      nextPaths.hyperframes = t.path;
+      nextVersions.hyperframes = t.version;
+    }
+  }
+
+  const saved = saveSettings({
+    toolPaths: nextPaths,
+    boundToolVersions: nextVersions,
+  });
+  const refreshedTools = await checkEnvironmentTools(saved);
+  appendLog('success', 'system', 'Scanned system tools and permanently bound highest versions');
+  return { settings: saved, tools: refreshedTools };
+}
+
+export async function installMissingTool(
+  toolId: string,
+  settings: StudioSettings,
+): Promise<{
+  ok: boolean;
+  output: string;
+  settings: StudioSettings;
+  tools: ToolCheckResult[];
+}> {
+  const pyCmd = settings.toolPaths.python || (process.platform === 'win32' ? 'python' : 'python3');
+
+  let cmd = '';
+  let args: string[] = [];
+
+  if (toolId === 'auto-editor') {
+    cmd = pyCmd;
+    args = ['-m', 'pip', 'install', '--user', '--upgrade', 'auto-editor'];
+  } else if (toolId === 'manim') {
+    cmd = pyCmd;
+    args = ['-m', 'pip', 'install', '--user', '--upgrade', 'manim'];
+  } else if (toolId === 'hyperframes') {
+    cmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+    args = ['install', '-g', 'hyperframes'];
+  } else if (toolId === 'ffmpeg' && process.platform === 'win32') {
+    cmd = 'winget';
+    args = ['install', '--id', 'Gyan.FFmpeg', '--accept-source-agreements', '--accept-package-agreements'];
+  } else {
+    return {
+      ok: false,
+      output: 'هذه الأداة تتطلب التثبيت اليدوي من حزمة نظام التشغيل.',
+      settings,
+      tools: await checkEnvironmentTools(settings),
+    };
+  }
+
+  appendLog('info', 'system', `Installing missing tool ${toolId}`, `${cmd} ${args.join(' ')}`);
+
+  try {
+    const { stdout, stderr } = await execFileAsync(cmd, args, { timeout: 120000 });
+    const scanRes = await scanAndBindHighestToolVersions(settings);
+    appendLog('success', 'system', `Installed and bound tool ${toolId}`);
+    return {
+      ok: true,
+      output: (stdout || stderr || 'تم التثبيت والربط الدائم بنجاح ✓').slice(-600),
+      ...scanRes,
+    };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    appendLog('error', 'system', `Failed installing ${toolId}: ${msg}`);
+    return {
+      ok: false,
+      output: msg,
+      settings,
+      tools: await checkEnvironmentTools(settings),
+    };
+  }
 }
 
 export async function checkGithubDeltaUpdates(settings: StudioSettings): Promise<DeltaUpdateInfo> {
@@ -195,7 +427,6 @@ export async function checkGithubDeltaUpdates(settings: StudioSettings): Promise
     throw new Error('صيغة مستودع GitHub غير صحيحة. يجب أن تكون بصيغة owner/repo');
   }
 
-  // Check local git diff if repository is git-initialized, otherwise query GitHub public commits API
   try {
     const apiUrl = `https://api.github.com/repos/${repo}/commits?sha=${encodeURIComponent(branch)}&per_page=3`;
     const res = await fetch(apiUrl, {
@@ -276,14 +507,13 @@ export async function applyGithubDeltaUpdate(
   repo: string,
   branch: string,
 ): Promise<{ applied: boolean; output: string }> {
-  // Check if local directory is a git repo with origin
   const hasGit = fs.existsSync(path.resolve(process.cwd(), '.git'));
   if (!hasGit) {
     appendLog('info', 'updater', `Delta update simulated check complete (no local .git folder in sandbox)`);
     return {
       applied: false,
       output:
-        'المجلد الحالي لا يحتوي على مستودع .git محلي. في التشغيل المحلي استنسخ المستودع عبر git clone لتطبيق فروقات الملفات (git pull --ff-only) تلقائياً.',
+        'المجلد الحالي لا يحتوي على مستودع .git محلي. في التشغيل المحلي استنسخ المستودع عبر git clone لتطبيق فروقات الملفات تلقائياً.',
     };
   }
 

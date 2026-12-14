@@ -3,7 +3,7 @@
     "id": "demo-faisal-millionaires",
     "name": "فيصل والمليونيرات (مشروع تجريبي)",
     "isDemo": true,
-    "currentStep": 2,
+    "currentStep": 6,
     "completedSteps": [
       1,
       2,
@@ -1014,6 +1014,6 @@
     },
     "exportResolution": "1920x1080",
     "exportFps": 30,
-    "exportedVideoUrl": "/renders/codecut_demo-faisal-millionaires_1797256467046.mp4"
+    "exportedVideoUrl": "/renders/codecut_demo-faisal-millionaires_1797259914566.mp4"
   }
 ]

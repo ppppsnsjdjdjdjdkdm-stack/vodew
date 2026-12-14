@@ -1,4 +1,9 @@
 {
+  "language": "ar",
+  "aiProvider": "gemini",
+  "openaiBaseUrl": "http://localhost:11434/v1",
+  "openaiModel": "llama3.2",
+  "openaiKeyConfigured": false,
   "githubRepo": "codecut-studio/codecut",
   "githubBranch": "main",
   "exportResolution": "1920x1080",
@@ -11,6 +16,11 @@
     "autoEditor": "auto-editor",
     "manim": "manim",
     "hyperframes": "hyperframes"
+  },
+  "boundToolVersions": {
+    "node": "v22.23.5",
+    "python": "Python 3.11.2",
+    "ffmpeg": "ffmpeg version 4.4.2-0ubuntu0.22.04.1+esm17 Copyright (c) 2000-2"
   },
   "geminiConfigured": true,
   "activeTextModel": "gemini-4-hydrogen",

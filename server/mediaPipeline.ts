@@ -3,9 +3,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import type { AudioProtectionConfig, ScenePlan, SfxPresetKey, SfxTrackItem } from '../src/types/studio';
-import { appendLog, RENDERS_DIR, UPLOADS_DIR } from './systemTools';
+import { appendLog, loadSettings, RENDERS_DIR, UPLOADS_DIR } from './systemTools';
 
 const execFileAsync = promisify(execFile);
+
+function getToolBinaries() {
+  const { toolPaths } = loadSettings();
+  return {
+    ffmpeg: toolPaths.ffmpeg || 'ffmpeg',
+    ffprobe: toolPaths.ffprobe || 'ffprobe',
+    autoEditor: toolPaths.autoEditor || 'auto-editor',
+  };
+}
 
 export async function probeAudioFile(filePath: string): Promise<{
   duration: number;
@@ -22,8 +31,9 @@ export async function probeAudioFile(filePath: string): Promise<{
       'json',
       filePath,
     ];
-    appendLog('info', 'ffmpeg', `Probing audio duration via ffprobe`, `ffprobe ${cmdArgs.join(' ')}`);
-    const { stdout } = await execFileAsync('ffprobe', cmdArgs, { timeout: 10000 });
+    const { ffprobe } = getToolBinaries();
+    appendLog('info', 'ffmpeg', `Probing audio duration via ffprobe`, `${ffprobe} ${cmdArgs.join(' ')}`);
+    const { stdout } = await execFileAsync(ffprobe, cmdArgs, { timeout: 10000 });
     const parsed = JSON.parse(stdout || '{}');
     const duration = Math.round(Number(parsed.format?.duration || 0) * 1000) / 1000;
     const stream = Array.isArray(parsed.streams) ? parsed.streams[0] || {} : {};
@@ -41,8 +51,9 @@ export async function probeAudioFile(filePath: string): Promise<{
 
 export async function extractWaveformPeaks(filePath: string, bars = 80): Promise<number[]> {
   try {
+    const { ffmpeg } = getToolBinaries();
     const { stdout } = await execFileAsync(
-      'ffmpeg',
+      ffmpeg,
       ['-i', filePath, '-ac', '1', '-ar', '800', '-f', 's16le', '-'],
       { encoding: 'buffer', maxBuffer: 10 * 1024 * 1024, timeout: 15000 },
     );
@@ -75,9 +86,9 @@ export async function cleanSilenceWithAutoEditor(
   outputPath: string,
 ): Promise<{ cleaned: boolean; finalPath: string; note: string }> {
   try {
-    await execFileAsync('which', ['auto-editor']);
-    appendLog('info', 'auto-editor', `Removing dead silence with auto-editor`, `auto-editor "${inputPath}" -o "${outputPath}" --no-open`);
-    await execFileAsync('auto-editor', [inputPath, '-o', outputPath, '--no-open'], { timeout: 30000 });
+    const { autoEditor } = getToolBinaries();
+    appendLog('info', 'auto-editor', `Removing dead silence with auto-editor`, `${autoEditor} "${inputPath}" -o "${outputPath}" --no-open`);
+    await execFileAsync(autoEditor, [inputPath, '-o', outputPath, '--no-open'], { timeout: 30000 });
     if (fs.existsSync(outputPath)) {
       appendLog('success', 'auto-editor', `Audio cleaned successfully`);
       return { cleaned: true, finalPath: outputPath, note: 'تم تنظيف الصمت عبر Auto-Editor بنجاح.' };
@@ -100,8 +111,9 @@ export async function ensureDemoAudioFile(): Promise<string> {
   // Synthesize a clean 27s gentle rhythmic narration cadence tone WAV via FFmpeg
   // so HTML5 audio playback & FFmpeg final stitch work 100% offline/sandboxed.
   try {
+    const { ffmpeg } = getToolBinaries();
     await execFileAsync(
-      'ffmpeg',
+      ffmpeg,
       [
         '-y',
         '-f',
@@ -154,9 +166,10 @@ async function synthesizePresetSfxWav(preset: SfxPresetKey, outWav: string, dura
     ambient_city: `anoisesrc=color=brown:duration=${duration}`,
   };
 
+  const { ffmpeg } = getToolBinaries();
   const srcFilter = freqMap[preset] || freqMap.pop;
   await execFileAsync(
-    'ffmpeg',
+    ffmpeg,
     [
       '-y',
       '-f',
@@ -197,6 +210,7 @@ export async function renderFinalMp4(params: {
     fps,
   } = params;
 
+  const { ffmpeg } = getToolBinaries();
   const jobDir = path.join(RENDERS_DIR, `${projectId}-${Date.now()}`);
   fs.mkdirSync(jobDir, { recursive: true });
   const ffmpegLogs: string[] = [];
@@ -205,173 +219,183 @@ export async function renderFinalMp4(params: {
   const width = Number(widthStr) || 1920;
   const height = Number(heightStr) || 1080;
 
-  const segmentVideos: string[] = [];
+  try {
+    const segmentVideos: string[] = [];
 
-  // 1. Render each scene PNG frame (or color matte fallback) into a timed video clip with camera motion!
-  for (const scene of scenes) {
-    const dur = Math.max(0.8, scene.end - scene.start);
-    const segOut = path.join(jobDir, `scene_${scene.index}.mp4`);
-    const frameBase64 = sceneFramesBase64[scene.index];
+    // 1. Render each scene PNG frame (or color matte fallback) into a timed video clip with camera motion!
+    for (const scene of scenes) {
+      const dur = Math.max(0.8, scene.end - scene.start);
+      const segOut = path.join(jobDir, `scene_${scene.index}.mp4`);
+      const frameBase64 = sceneFramesBase64[scene.index];
 
-    if (frameBase64) {
-      const framePath = path.join(jobDir, `scene_${scene.index}.png`);
-      fs.writeFileSync(
-        framePath,
-        Buffer.from(frameBase64.replace(/^data:image\/\w+;base64,/, ''), 'base64'),
-      );
+      if (frameBase64) {
+        const framePath = path.join(jobDir, `scene_${scene.index}.png`);
+        fs.writeFileSync(
+          framePath,
+          Buffer.from(frameBase64.replace(/^data:image\/\w+;base64,/, ''), 'base64'),
+        );
 
-      // Subtle Ken Burns motion on the rendered 2D artwork frame via FFmpeg scale/crop
-      const zoomExpr =
-        scene.cameraMotion === 'zoom_in'
-          ? `zoom='min(zoom+0.0012,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`
-          : scene.cameraMotion === 'zoom_out'
-            ? `zoom='max(1.12-on*0.0012,1.0)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`
-            : `zoom='1.0':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`;
+        const totalFrames = Math.max(10, Math.round(dur * fps));
+        const zoomExpr =
+          scene.cameraMotion === 'zoom_in'
+            ? `zoom='min(zoom+0.0012,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`
+            : scene.cameraMotion === 'zoom_out'
+              ? `zoom='max(1.12-on*0.0012,1.0)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`
+              : scene.cameraMotion === 'pan_left'
+                ? `zoom='1.08':x='max(0,(iw-iw/zoom)*(1-on/${totalFrames}))':y='ih/2-(ih/zoom/2)'`
+                : scene.cameraMotion === 'pan_right'
+                  ? `zoom='1.08':x='min(iw-iw/zoom,(iw-iw/zoom)*(on/${totalFrames}))':y='ih/2-(ih/zoom/2)'`
+                  : `zoom='1.0':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`;
 
-      const totalFrames = Math.max(10, Math.round(dur * fps));
-      const args = [
-        '-y',
-        '-loop',
-        '1',
-        '-i',
-        framePath,
-        '-vf',
-        `scale=${width}:${height},zoompan=${zoomExpr}:d=${totalFrames}:s=${width}x${height}:fps=${fps},format=yuv420p`,
-        '-t',
-        dur.toFixed(3),
-        '-c:v',
-        'libx264',
-        '-preset',
-        'ultrafast',
-        segOut,
-      ];
-      ffmpegLogs.push(`ffmpeg ${args.join(' ')}`);
-      await execFileAsync('ffmpeg', args, { timeout: 60000 });
-    } else {
-      const args = [
-        '-y',
-        '-f',
-        'lavfi',
-        '-i',
-        `color=c=#131b26:s=${width}x${height}:r=${fps}:d=${dur.toFixed(3)}`,
-        '-c:v',
-        'libx264',
-        '-preset',
-        'ultrafast',
-        '-pix_fmt',
-        'yuv420p',
-        segOut,
-      ];
-      ffmpegLogs.push(`ffmpeg ${args.join(' ')}`);
-      await execFileAsync('ffmpeg', args, { timeout: 30000 });
-    }
-    segmentVideos.push(segOut);
-  }
-
-  // 2. Concatenate scene clips
-  const concatListPath = path.join(jobDir, 'concat.txt');
-  fs.writeFileSync(
-    concatListPath,
-    segmentVideos.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n'),
-    'utf8',
-  );
-  const videoOnlyPath = path.join(jobDir, 'video_only.mp4');
-  const concatArgs = ['-y', '-f', 'concat', '-safe', '0', '-i', concatListPath, '-c', 'copy', videoOnlyPath];
-  ffmpegLogs.push(`ffmpeg ${concatArgs.join(' ')}`);
-  await execFileAsync('ffmpeg', concatArgs, { timeout: 60000 });
-
-  // 3. Prepare audio mix (Narrator + Protected/Ducked SFX)
-  const narratorSource =
-    audioFilePath && fs.existsSync(audioFilePath) ? audioFilePath : await ensureDemoAudioFile();
-
-  const finalOutName = `codecut_${projectId}_${Date.now()}.mp4`;
-  const finalOutPath = path.join(RENDERS_DIR, finalOutName);
-
-  // Compute safe capped SFX scale
-  const masterFactor = Math.max(0, Math.min(1, audioProtection.masterSfxLevel / 100));
-  const ceilingFactor = Math.max(0.05, Math.min(0.45, audioProtection.maxCeilingPct / 100));
-  const duckFactor = audioProtection.autoDucking
-    ? Math.max(0.25, 1 - audioProtection.duckingReductionPct / 100)
-    : 1;
-
-  const validSfxInputs: Array<{ wavPath: string; item: SfxTrackItem }> = [];
-  for (let i = 0; i < sfxItems.length; i++) {
-    const item = sfxItems[i];
-    if (item.fileUrl && item.fileUrl.startsWith('/uploads/')) {
-      const localSfx = path.join(UPLOADS_DIR, path.basename(item.fileUrl));
-      if (fs.existsSync(localSfx)) {
-        validSfxInputs.push({ wavPath: localSfx, item });
-        continue;
+        const args = [
+          '-y',
+          '-loop',
+          '1',
+          '-i',
+          framePath,
+          '-vf',
+          `scale=${width}:${height},zoompan=${zoomExpr}:d=${totalFrames}:s=${width}x${height}:fps=${fps},format=yuv420p`,
+          '-t',
+          dur.toFixed(3),
+          '-c:v',
+          'libx264',
+          '-preset',
+          'ultrafast',
+          segOut,
+        ];
+        ffmpegLogs.push(`${ffmpeg} ${args.join(' ')}`);
+        await execFileAsync(ffmpeg, args, { timeout: 60000 });
+      } else {
+        const args = [
+          '-y',
+          '-f',
+          'lavfi',
+          '-i',
+          `color=c=#131b26:s=${width}x${height}:r=${fps}:d=${dur.toFixed(3)}`,
+          '-c:v',
+          'libx264',
+          '-preset',
+          'ultrafast',
+          '-pix_fmt',
+          'yuv420p',
+          segOut,
+        ];
+        ffmpegLogs.push(`${ffmpeg} ${args.join(' ')}`);
+        await execFileAsync(ffmpeg, args, { timeout: 30000 });
       }
+      segmentVideos.push(segOut);
     }
-    const synthPath = path.join(jobDir, `sfx_${i}.wav`);
-    await synthesizePresetSfxWav(item.presetKey || 'pop', synthPath, item.duration || 0.8);
-    validSfxInputs.push({ wavPath: synthPath, item });
-  }
 
-  if (validSfxInputs.length === 0) {
-    const muxArgs = [
-      '-y',
-      '-i',
-      videoOnlyPath,
-      '-i',
-      narratorSource,
-      '-c:v',
-      'copy',
-      '-c:a',
-      'aac',
-      '-b:a',
-      '192k',
-      '-shortest',
-      finalOutPath,
-    ];
-    ffmpegLogs.push(`ffmpeg ${muxArgs.join(' ')}`);
-    await execFileAsync('ffmpeg', muxArgs, { timeout: 60000 });
-  } else {
-    const inputs: string[] = ['-y', '-i', videoOnlyPath, '-i', narratorSource];
-    const filterParts: string[] = ['[1:a]aresample=44100[narr]'];
-    const mixInputs: string[] = ['[narr]'];
-
-    validSfxInputs.forEach(({ wavPath, item }, idx) => {
-      const inputIdx = idx + 2;
-      inputs.push('-i', wavPath);
-      const delayMs = Math.max(0, Math.round(item.time * 1000));
-      const effectiveGain = Math.min(ceilingFactor, item.gain * masterFactor * 2.2 * duckFactor);
-      filterParts.push(
-        `[${inputIdx}:a]aresample=44100,adelay=${delayMs}|${delayMs},volume=${effectiveGain.toFixed(3)}[sfx${idx}]`,
-      );
-      mixInputs.push(`[sfx${idx}]`);
-    });
-
-    filterParts.push(
-      `${mixInputs.join('')}amix=inputs=${mixInputs.length}:duration=first:normalize=0[aout]`,
+    // 2. Concatenate scene clips
+    const concatListPath = path.join(jobDir, 'concat.txt');
+    fs.writeFileSync(
+      concatListPath,
+      segmentVideos.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n'),
+      'utf8',
     );
+    const videoOnlyPath = path.join(jobDir, 'video_only.mp4');
+    const concatArgs = ['-y', '-f', 'concat', '-safe', '0', '-i', concatListPath, '-c', 'copy', videoOnlyPath];
+    ffmpegLogs.push(`${ffmpeg} ${concatArgs.join(' ')}`);
+    await execFileAsync(ffmpeg, concatArgs, { timeout: 60000 });
 
-    const finalArgs = [
-      ...inputs,
-      '-filter_complex',
-      filterParts.join(';'),
-      '-map',
-      '0:v:0',
-      '-map',
-      '[aout]',
-      '-c:v',
-      'copy',
-      '-c:a',
-      'aac',
-      '-b:a',
-      '192k',
-      '-shortest',
-      finalOutPath,
-    ];
-    ffmpegLogs.push(`ffmpeg ${finalArgs.join(' ')}`);
-    await execFileAsync('ffmpeg', finalArgs, { timeout: 90000 });
+    // 3. Prepare audio mix (Narrator + Protected/Ducked SFX)
+    const narratorSource =
+      audioFilePath && fs.existsSync(audioFilePath) ? audioFilePath : await ensureDemoAudioFile();
+
+    const finalOutName = `codecut_${projectId}_${Date.now()}.mp4`;
+    const finalOutPath = path.join(RENDERS_DIR, finalOutName);
+
+    const masterFactor = Math.max(0, Math.min(1, audioProtection.masterSfxLevel / 100));
+    const ceilingFactor = Math.max(0.05, Math.min(0.45, audioProtection.maxCeilingPct / 100));
+    const duckFactor = audioProtection.autoDucking
+      ? Math.max(0.25, 1 - audioProtection.duckingReductionPct / 100)
+      : 1;
+
+    const validSfxInputs: Array<{ wavPath: string; item: SfxTrackItem }> = [];
+    for (let i = 0; i < sfxItems.length; i++) {
+      const item = sfxItems[i];
+      if (item.fileUrl && item.fileUrl.startsWith('/uploads/')) {
+        const localSfx = path.join(UPLOADS_DIR, path.basename(item.fileUrl));
+        if (fs.existsSync(localSfx)) {
+          validSfxInputs.push({ wavPath: localSfx, item });
+          continue;
+        }
+      }
+      const synthPath = path.join(jobDir, `sfx_${i}.wav`);
+      await synthesizePresetSfxWav(item.presetKey || 'pop', synthPath, item.duration || 0.8);
+      validSfxInputs.push({ wavPath: synthPath, item });
+    }
+
+    if (validSfxInputs.length === 0) {
+      const muxArgs = [
+        '-y',
+        '-i',
+        videoOnlyPath,
+        '-i',
+        narratorSource,
+        '-c:v',
+        'copy',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '192k',
+        '-movflags',
+        '+faststart',
+        '-shortest',
+        finalOutPath,
+      ];
+      ffmpegLogs.push(`${ffmpeg} ${muxArgs.join(' ')}`);
+      await execFileAsync(ffmpeg, muxArgs, { timeout: 60000 });
+    } else {
+      const inputs: string[] = ['-y', '-i', videoOnlyPath, '-i', narratorSource];
+      const filterParts: string[] = ['[1:a]aresample=44100[narr]'];
+      const mixInputs: string[] = ['[narr]'];
+
+      validSfxInputs.forEach(({ wavPath, item }, idx) => {
+        const inputIdx = idx + 2;
+        inputs.push('-i', wavPath);
+        const delayMs = Math.max(0, Math.round(item.time * 1000));
+        const effectiveGain = Math.min(ceilingFactor, item.gain * masterFactor * 2.2 * duckFactor);
+        filterParts.push(
+          `[${inputIdx}:a]aresample=44100,adelay=${delayMs}|${delayMs},volume=${effectiveGain.toFixed(3)}[sfx${idx}]`,
+        );
+        mixInputs.push(`[sfx${idx}]`);
+      });
+
+      filterParts.push(
+        `${mixInputs.join('')}amix=inputs=${mixInputs.length}:duration=first:normalize=0[aout]`,
+      );
+
+      const finalArgs = [
+        ...inputs,
+        '-filter_complex',
+        filterParts.join(';'),
+        '-map',
+        '0:v:0',
+        '-map',
+        '[aout]',
+        '-c:v',
+        'copy',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '192k',
+        '-movflags',
+        '+faststart',
+        '-shortest',
+        finalOutPath,
+      ];
+      ffmpegLogs.push(`${ffmpeg} ${finalArgs.join(' ')}`);
+      await execFileAsync(ffmpeg, finalArgs, { timeout: 90000 });
+    }
+
+    appendLog('success', 'ffmpeg', `Rendered final 16:9 MP4: ${finalOutName}`);
+    return {
+      outputFile: finalOutPath,
+      outputUrl: `/renders/${finalOutName}`,
+      ffmpegLogs,
+    };
+  } finally {
+    fs.rmSync(jobDir, { recursive: true, force: true });
   }
-
-  appendLog('success', 'ffmpeg', `Rendered final 16:9 MP4: ${finalOutName}`);
-  return {
-    outputFile: finalOutPath,
-    outputUrl: `/renders/${finalOutName}`,
-    ffmpegLogs,
-  };
 }

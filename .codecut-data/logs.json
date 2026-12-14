@@ -1,5 +1,187 @@
 [
   {
+    "id": "log-1797259916113-r6rns",
+    "timestamp": "2026-12-14T14:51:56.113Z",
+    "level": "success",
+    "category": "ffmpeg",
+    "message": "Rendered final 16:9 MP4: codecut_demo-faisal-millionaires_1797259914566.mp4"
+  },
+  {
+    "id": "log-1797259893223-hg6zp",
+    "timestamp": "2026-12-14T14:51:33.223Z",
+    "level": "info",
+    "category": "system",
+    "message": "CodeCut Studio server started on http://0.0.0.0:3000"
+  },
+  {
+    "id": "log-1797259816694-wfa5i",
+    "timestamp": "2026-12-14T14:50:16.694Z",
+    "level": "info",
+    "category": "system",
+    "message": "CodeCut Studio server started on http://0.0.0.0:3000"
+  },
+  {
+    "id": "log-1797259479246-vp3br",
+    "timestamp": "2026-12-14T14:44:39.246Z",
+    "level": "info",
+    "category": "system",
+    "message": "Updated studio settings"
+  },
+  {
+    "id": "log-1797259451955-qze27",
+    "timestamp": "2026-12-14T14:44:11.955Z",
+    "level": "info",
+    "category": "system",
+    "message": "Updated studio settings"
+  },
+  {
+    "id": "log-1797259451856-nevdc",
+    "timestamp": "2026-12-14T14:44:11.856Z",
+    "level": "error",
+    "category": "api",
+    "message": "OpenAI Base URL connection failed: fetch failed"
+  },
+  {
+    "id": "log-1797259437707-meenf",
+    "timestamp": "2026-12-14T14:43:57.707Z",
+    "level": "info",
+    "category": "system",
+    "message": "CodeCut Studio server started on http://0.0.0.0:3000"
+  },
+  {
+    "id": "log-1797259311837-9avow",
+    "timestamp": "2026-12-14T14:41:51.837Z",
+    "level": "info",
+    "category": "system",
+    "message": "CodeCut Studio server started on http://0.0.0.0:3000"
+  },
+  {
+    "id": "log-1797258035157-tk2u7",
+    "timestamp": "2026-12-14T14:20:35.157Z",
+    "level": "info",
+    "category": "system",
+    "message": "Updated studio settings"
+  },
+  {
+    "id": "log-1797257984847-1qaom",
+    "timestamp": "2026-12-14T14:19:44.847Z",
+    "level": "info",
+    "category": "system",
+    "message": "Updated studio settings"
+  },
+  {
+    "id": "log-1797257979345-uj5ja",
+    "timestamp": "2026-12-14T14:19:39.345Z",
+    "level": "info",
+    "category": "system",
+    "message": "Updated studio settings"
+  },
+  {
+    "id": "log-1797257971876-1bkc7",
+    "timestamp": "2026-12-14T14:19:31.876Z",
+    "level": "success",
+    "category": "system",
+    "message": "Scanned system tools and permanently bound highest versions"
+  },
+  {
+    "id": "log-1797257970516-y9auk",
+    "timestamp": "2026-12-14T14:19:30.516Z",
+    "level": "info",
+    "category": "system",
+    "message": "Updated studio settings"
+  },
+  {
+    "id": "log-1797257970457-jwpec",
+    "timestamp": "2026-12-14T14:19:30.457Z",
+    "level": "error",
+    "category": "api",
+    "message": "OpenAI Base URL connection failed: fetch failed"
+  },
+  {
+    "id": "log-1797257954708-dywso",
+    "timestamp": "2026-12-14T14:19:14.708Z",
+    "level": "info",
+    "category": "system",
+    "message": "CodeCut Studio server started on http://0.0.0.0:3000"
+  },
+  {
+    "id": "log-1797257888337-sef8f",
+    "timestamp": "2026-12-14T14:18:08.337Z",
+    "level": "success",
+    "category": "system",
+    "message": "Scanned system tools and permanently bound highest versions"
+  },
+  {
+    "id": "log-1797257886845-hoewb",
+    "timestamp": "2026-12-14T14:18:06.845Z",
+    "level": "info",
+    "category": "system",
+    "message": "Updated studio settings"
+  },
+  {
+    "id": "log-1797257886758-40hhy",
+    "timestamp": "2026-12-14T14:18:06.758Z",
+    "level": "error",
+    "category": "api",
+    "message": "OpenAI Base URL connection failed: fetch failed"
+  },
+  {
+    "id": "log-1797257812738-c7i6r",
+    "timestamp": "2026-12-14T14:16:52.738Z",
+    "level": "success",
+    "category": "system",
+    "message": "Scanned system tools and permanently bound highest versions"
+  },
+  {
+    "id": "log-1797257811155-ykoq6",
+    "timestamp": "2026-12-14T14:16:51.155Z",
+    "level": "info",
+    "category": "system",
+    "message": "Updated studio settings"
+  },
+  {
+    "id": "log-1797257811066-0ghee",
+    "timestamp": "2026-12-14T14:16:51.066Z",
+    "level": "error",
+    "category": "api",
+    "message": "OpenAI Base URL connection failed: fetch failed"
+  },
+  {
+    "id": "log-1797257755433-1k56s",
+    "timestamp": "2026-12-14T14:15:55.433Z",
+    "level": "success",
+    "category": "system",
+    "message": "Scanned system tools and permanently bound highest versions"
+  },
+  {
+    "id": "log-1797257753592-g12am",
+    "timestamp": "2026-12-14T14:15:53.592Z",
+    "level": "info",
+    "category": "system",
+    "message": "Updated studio settings"
+  },
+  {
+    "id": "log-1797257753164-ykwbk",
+    "timestamp": "2026-12-14T14:15:53.164Z",
+    "level": "error",
+    "category": "api",
+    "message": "OpenAI Base URL connection failed: fetch failed"
+  },
+  {
+    "id": "log-1797257705377-4hn3c",
+    "timestamp": "2026-12-14T14:15:05.377Z",
+    "level": "info",
+    "category": "system",
+    "message": "CodeCut Studio server started on http://0.0.0.0:3000"
+  },
+  {
+    "id": "log-1797257412919-to1av",
+    "timestamp": "2026-12-14T14:10:12.919Z",
+    "level": "info",
+    "category": "system",
+    "message": "CodeCut Studio server started on http://0.0.0.0:3000"
+  },
+  {
     "id": "log-1797256468671-j0tt9",
     "timestamp": "2026-12-14T13:54:28.671Z",
     "level": "success",

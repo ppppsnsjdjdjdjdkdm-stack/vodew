@@ -13,6 +13,7 @@ import {
   generateSceneCode,
   generateVideoIdeas,
   inspectSceneFrameWithVision,
+  testAiConnection,
 } from './server/geminiService';
 import {
   cleanSilenceWithAutoEditor,
@@ -28,12 +29,14 @@ import {
   checkEnvironmentTools,
   checkGithubDeltaUpdates,
   ensureDataDirs,
+  installMissingTool,
   loadLogs,
   loadSettings,
   LOGS_FILE,
   PROJECTS_FILE,
   RENDERS_DIR,
   saveSettings,
+  scanAndBindHighestToolVersions,
   UPLOADS_DIR,
 } from './server/systemTools';
 
@@ -159,8 +162,31 @@ async function startServer() {
       arch: process.arch,
       nodeVersion: process.version,
       geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+      openaiKeyConfigured: Boolean(process.env.OPENAI_API_KEY),
       tools,
     });
+  });
+
+  app.post('/api/environment/scan', async (_req, res) => {
+    const settings = loadSettings();
+    const result = await scanAndBindHighestToolVersions(settings);
+    res.json(result);
+  });
+
+  app.post('/api/environment/install', async (req, res) => {
+    const toolId = String(req.body?.toolId || '');
+    if (!toolId) {
+      res.status(400).json({ error: 'toolId required' });
+      return;
+    }
+    const settings = loadSettings();
+    const result = await installMissingTool(toolId, settings);
+    res.json(result);
+  });
+
+  app.post('/api/ai/test-connection', async (req, res) => {
+    const result = await testAiConnection(req.body || {});
+    res.json(result);
   });
 
   // Logs

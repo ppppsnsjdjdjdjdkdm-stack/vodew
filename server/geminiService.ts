@@ -3,10 +3,11 @@ import type {
   ScenePlan,
   ScriptIdea,
   SfxTrackItem,
+  StudioSettings,
   TimedSegment,
 } from '../src/types/studio';
 import { cleanScriptForTTS, extractHighlightedKeywords } from '../src/utils/ttsCleaner';
-import { appendLog } from './systemTools';
+import { appendLog, loadSettings } from './systemTools';
 
 function getClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -23,6 +24,163 @@ function getClient(): GoogleGenAI {
   });
 }
 
+function validateSafeBaseUrl(rawUrl: string): string {
+  const cleaned = rawUrl.trim().replace(/\/+$/, '');
+  let parsed: URL;
+  try {
+    parsed = new URL(cleaned);
+  } catch {
+    throw new Error('صيغة رابط OpenAI Base URL غير صالحة.');
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('رابط OpenAI Base URL يجب أن يبدأ بـ http:// أو https://');
+  }
+  if (parsed.hostname === '169.254.169.254' || parsed.hostname.endsWith('.internal')) {
+    throw new Error('العنوان المحدد غير مسموح به.');
+  }
+  return cleaned;
+}
+
+async function callOpenAICompatibleText(
+  settings: StudioSettings,
+  prompt: string,
+  jsonMode = false,
+): Promise<string> {
+  if (!settings.openaiBaseUrl.trim()) {
+    throw new Error('رابط OpenAI Base URL غير مضبوط في الإعدادات.');
+  }
+  const baseUrl = validateSafeBaseUrl(settings.openaiBaseUrl);
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (process.env.OPENAI_API_KEY) {
+    headers.Authorization = `Bearer ${process.env.OPENAI_API_KEY}`;
+  }
+
+  const res = await fetch(`${baseUrl}/chat/completions`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      model: settings.openaiModel || 'gpt-4o-mini',
+      messages: [{ role: 'user', content: prompt }],
+      ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
+    }),
+    signal: AbortSignal.timeout(45000),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => res.statusText);
+    throw new Error(`OpenAI Base URL (${res.status}): ${errText.slice(0, 200)}`);
+  }
+
+  const data = (await res.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  return (data.choices?.[0]?.message?.content || '').trim();
+}
+
+export async function testAiConnection(
+  overrideSettings?: Partial<StudioSettings>,
+): Promise<{
+  ok: boolean;
+  provider: string;
+  latencyMs: number;
+  message: string;
+  models?: string[];
+}> {
+  const base = loadSettings();
+  const effective: StudioSettings = { ...base, ...overrideSettings };
+  const started = Date.now();
+
+  if (effective.aiProvider === 'openai_compatible') {
+    let baseUrl = '';
+    try {
+      baseUrl = validateSafeBaseUrl(effective.openaiBaseUrl);
+    } catch (err) {
+      return {
+        ok: false,
+        provider: 'openai_compatible',
+        latencyMs: 0,
+        message: err instanceof Error ? err.message : String(err),
+      };
+    }
+
+    try {
+      const headers: Record<string, string> = {};
+      if (process.env.OPENAI_API_KEY) {
+        headers.Authorization = `Bearer ${process.env.OPENAI_API_KEY}`;
+      }
+      const res = await fetch(`${baseUrl}/models`, {
+        headers,
+        signal: AbortSignal.timeout(8000),
+      });
+      const latencyMs = Date.now() - started;
+
+      if (!res.ok) {
+        return {
+          ok: false,
+          provider: 'openai_compatible',
+          latencyMs,
+          message: `استجاب الخادم برمز خطأ (${res.status}) على ${baseUrl}/models`,
+        };
+      }
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        data?: Array<{ id?: string }>;
+      };
+      const models = Array.isArray(payload.data)
+        ? payload.data.map((m) => String(m.id || '')).filter(Boolean).slice(0, 8)
+        : [];
+
+      appendLog('success', 'api', `OpenAI Base URL connection verified (${latencyMs}ms): ${baseUrl}`);
+      return {
+        ok: true,
+        provider: 'openai_compatible',
+        latencyMs,
+        models,
+        message: `تم الاتصال بنجاح بـ ${baseUrl} (${latencyMs}ms)`,
+      };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      appendLog('error', 'api', `OpenAI Base URL connection failed: ${msg}`);
+      return {
+        ok: false,
+        provider: 'openai_compatible',
+        latencyMs: Date.now() - started,
+        message: `تعذر الاتصال بالرابط ${baseUrl}: ${msg}`,
+      };
+    }
+  }
+
+  // Test server-side Gemini connection
+  try {
+    const ai = getClient();
+    const res = await ai.models.generateContent({
+      model: 'gemini-4-hydrogen',
+      contents: 'Reply with OK',
+      config: { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } },
+    });
+    const latencyMs = Date.now() - started;
+    appendLog('success', 'api', `Gemini server connection verified (${latencyMs}ms)`);
+    return {
+      ok: Boolean(res.text),
+      provider: 'gemini',
+      latencyMs,
+      models: ['gemini-4-hydrogen', 'gemini-4-neon'],
+      message: `تم التحقق من اتصال Gemini API بنجاح (${latencyMs}ms)`,
+    };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return {
+      ok: false,
+      provider: 'gemini',
+      latencyMs: Date.now() - started,
+      message: msg,
+    };
+  }
+}
+
 const VISUAL_STYLE_BIBLE = `دستور الستايل البصري المعتمد (Visual Style Bible):
 - الأبعاد: فيديو أفقي 16:9 (1920x1080) مع هوامش أمان صارمة (Safe-Zone 6% يمين/يسار، 11% أعلى لتفادي شارة البث وصورة الراوي، 21% أسفل لتفادي شريط الترجمة).
 - أسلوب الرسم: أنيميشن 2D كرتوني غني بالتفاصيل، خطوط تحديد خارجية سوداء واضحة (Thick Black Outlines)، تلوين Cel-Shaded متناسق، تعبيرات وجه حية (رمش العين، حركة الحواجب والفم، إيماءات اليدين).
@@ -30,12 +188,29 @@ const VISUAL_STYLE_BIBLE = `دستور الستايل البصري المعتم�
 - واجهة الفيديو: شارة علوية يسرى (● مباشر | اليوم الأول | ...), دائرة الراوي العلوية اليمنى, شريط ترجمة سفلي داكن شبه شفاف بتلوين الكلمات المفتاحية بالأصفر (#FACC15).`;
 
 export async function generateVideoIdeas(topicHint: string): Promise<ScriptIdea[]> {
+  const settings = loadSettings();
+  const prompt = `اقترح 4 أفكار فيديوهات أنيميشن 2D قصصية مشوقة باللغة العربية مناسبة لأسلوب السرد السريع والرسوم الكرتونية. ${topicHint ? `المجال أو الفكرة المطلوبة: "${topicHint}".` : ''}`;
+
+  if (settings.aiProvider === 'openai_compatible') {
+    const text = await callOpenAICompatibleText(
+      settings,
+      `${prompt}\nأعد JSON بالصيغة: {"ideas":[{"title":"...","hook":"...","angle":"...","estimatedSeconds":45}]}`,
+      true,
+    );
+    const parsed = JSON.parse(text || '{}');
+    const list = Array.isArray(parsed) ? parsed : parsed.ideas || [];
+    return list.map((item: Omit<ScriptIdea, 'id'>, idx: number) => ({
+      id: `idea-${Date.now()}-${idx}`,
+      ...item,
+    }));
+  }
+
   const ai = getClient();
   appendLog('info', 'api', `Generating video ideas via gemini-4-hydrogen for hint: ${topicHint || 'general'}`);
 
   const response = await ai.models.generateContent({
     model: 'gemini-4-hydrogen',
-    contents: `اقترح 4 أفكار فيديوهات أنيميشن 2D قصصية مشوقة باللغة العربية مناسبة لأسلوب السرد السريع والرسوم الكرتونية (مثل قصص فيصل والمليونيرات أو تحديات الخيال). ${topicHint ? `المجال أو الفكرة المطلوبة: "${topicHint}".` : ''}`,
+    contents: prompt,
     config: {
       thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
       responseMimeType: 'application/json',
@@ -68,17 +243,25 @@ export async function generateCleanNarrationScript(
   hookOrNotes: string,
   targetSeconds = 45,
 ): Promise<{ rawScript: string; cleanScript: string }> {
+  const settings = loadSettings();
+  const prompt = `اكتب سكريبت سرد عربي كامل ومشوق لفيديو أنيميشن 2D بعنوان: "${ideaTitle}".
+تفاصيل إضافية: "${hookOrNotes || 'أسلوب قصصي سريع وجذاب'}".
+المدة المستهدفة: حوالي ${targetSeconds} ثانية.
+قواعد صارمة:
+1. اكتب نص السرد الصوتي فقط بدون أي أقواس، بدون عناوين مشاهد، بدون رموز نجوم أو ترقيم، وبدون سطور فارغة.
+2. جمل قصيرة متماسكة بعلامات ترقيم سليمة لتعمل مباشرة في محركات تحويل النص إلى صوت (TTS).`;
+
+  if (settings.aiProvider === 'openai_compatible') {
+    const rawScript = await callOpenAICompatibleText(settings, prompt);
+    return { rawScript, cleanScript: cleanScriptForTTS(rawScript) };
+  }
+
   const ai = getClient();
   appendLog('info', 'api', `Generating Zero-Gaps narration script via gemini-4-hydrogen for "${ideaTitle}"`);
 
   const response = await ai.models.generateContent({
     model: 'gemini-4-hydrogen',
-    contents: `اكتب سكريبت سرد عربي كامل ومشوق لفيديو أنيميشن 2D بعنوان: "${ideaTitle}".
-تفاصيل إضافية: "${hookOrNotes || 'أسلوب قصصي سريع وجذاب'}".
-المدة المستهدفة: حوالي ${targetSeconds} ثانية.
-قواعد صارمة:
-1. اكتب نص السرد الصوتي فقط بدون أي أقواس، بدون عناوين مشاهد، بدون رموز نجوم أو ترقيم، وبدون سطور فارغة.
-2. جمل قصيرة متماسكة بعلامات ترقيم سليمة لتعمل مباشرة في محركات تحويل النص إلى صوت (TTS).`,
+    contents: prompt,
     config: {
       thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
     },
@@ -94,9 +277,7 @@ export async function engineerScenesFromTiming(
   segments: TimedSegment[],
   projectTitle: string,
 ): Promise<ScenePlan[]> {
-  const ai = getClient();
-  appendLog('info', 'api', `Engineering ${segments.length} visual scenes via gemini-4-neon`);
-
+  const settings = loadSettings();
   const segmentsSummary = segments
     .map(
       (s) =>
@@ -104,9 +285,7 @@ export async function engineerScenesFromTiming(
     )
     .join('\n');
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-4-neon',
-    contents: `${VISUAL_STYLE_BIBLE}
+  const scenePrompt = `${VISUAL_STYLE_BIBLE}
 
 اسم المشروع: "${projectTitle}"
 حوّل الجمل المرقمة التالية إلى خطة مشاهد بصرية غنية ومفصلة بنفس العدد والترتيب تماماً:
@@ -125,48 +304,67 @@ ${segmentsSummary}
 - calloutText: فقاعة نصية بارزة أو ""
 - shopSigns: مصفوفة 1 إلى 3 نصوص للافتات عربية في الخلفية
 - particles: أحد القيم ('none' | 'money' | 'sparkles' | 'confetti')
-- visualPrompt: وصف بصري عميق ومكثف يشرح الكاميرا، الوضعية، تعبير الوجه، الملابس، الخلفية، وتوقيت دخول العناصر حسب الأثلاث الزمنية`,
-    config: {
-      thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: Type.ARRAY,
-        items: {
-          type: Type.OBJECT,
-          properties: {
-            index: { type: Type.INTEGER },
-            title: { type: Type.STRING },
-            highlightedKeywords: { type: Type.ARRAY, items: { type: Type.STRING } },
-            cameraMotion: { type: Type.STRING },
-            environment: { type: Type.STRING },
-            hudLabel: { type: Type.STRING },
-            hudCounter: { type: Type.STRING },
-            characterName: { type: Type.STRING },
-            characterAge: { type: Type.STRING },
-            characterMood: { type: Type.STRING },
-            calloutText: { type: Type.STRING },
-            shopSigns: { type: Type.ARRAY, items: { type: Type.STRING } },
-            particles: { type: Type.STRING },
-            visualPrompt: { type: Type.STRING },
+- visualPrompt: وصف بصري عميق ومكثف يشرح الكاميرا، الوضعية، تعبير الوجه، الملابس، الخلفية، وتوقيت دخول العناصر حسب الأثلاث الزمنية`;
+
+  let aiScenes: Array<Record<string, unknown>> = [];
+
+  if (settings.aiProvider === 'openai_compatible') {
+    const text = await callOpenAICompatibleText(
+      settings,
+      `${scenePrompt}\nأعد JSON بالصيغة: {"scenes":[{...}]}`,
+      true,
+    );
+    const parsed = JSON.parse(text || '{}');
+    aiScenes = Array.isArray(parsed) ? parsed : parsed.scenes || [];
+  } else {
+    const ai = getClient();
+    appendLog('info', 'api', `Engineering ${segments.length} visual scenes via gemini-4-neon`);
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-4-neon',
+      contents: scenePrompt,
+      config: {
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM },
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              index: { type: Type.INTEGER },
+              title: { type: Type.STRING },
+              highlightedKeywords: { type: Type.ARRAY, items: { type: Type.STRING } },
+              cameraMotion: { type: Type.STRING },
+              environment: { type: Type.STRING },
+              hudLabel: { type: Type.STRING },
+              hudCounter: { type: Type.STRING },
+              characterName: { type: Type.STRING },
+              characterAge: { type: Type.STRING },
+              characterMood: { type: Type.STRING },
+              calloutText: { type: Type.STRING },
+              shopSigns: { type: Type.ARRAY, items: { type: Type.STRING } },
+              particles: { type: Type.STRING },
+              visualPrompt: { type: Type.STRING },
+            },
+            required: [
+              'index',
+              'title',
+              'highlightedKeywords',
+              'cameraMotion',
+              'environment',
+              'hudLabel',
+              'characterMood',
+              'shopSigns',
+              'particles',
+              'visualPrompt',
+            ],
           },
-          required: [
-            'index',
-            'title',
-            'highlightedKeywords',
-            'cameraMotion',
-            'environment',
-            'hudLabel',
-            'characterMood',
-            'shopSigns',
-            'particles',
-            'visualPrompt',
-          ],
         },
       },
-    },
-  });
+    });
 
-  const aiScenes = JSON.parse(response.text || '[]') as Array<Record<string, unknown>>;
+    aiScenes = JSON.parse(response.text || '[]') as Array<Record<string, unknown>>;
+  }
   const validMotions = new Set(['static', 'zoom_in', 'zoom_out', 'pan_left', 'pan_right', 'split_3way']);
   const validEnvs = new Set(['city_street', 'office', 'bedroom', 'mall', 'grocery', 'bank_phone', 'split_stage']);
   const validMoods = new Set(['happy', 'shocked', 'sad', 'smug', 'determined']);
@@ -250,9 +448,7 @@ export async function generateSceneCode(
   scene: ScenePlan,
   engine: 'hyperframes' | 'manim',
 ): Promise<string> {
-  const ai = getClient();
-  appendLog('info', engine, `Generating ${engine} code for Scene #${scene.index} via gemini-4-neon`);
-
+  const settings = loadSettings();
   const prompt =
     engine === 'hyperframes'
       ? `اكتب كود HTML/CSS/GSAP متكامل لمشهد HyperFrames أفقي 1920x1080 للمشهد التالي:
@@ -268,6 +464,14 @@ export async function generateSceneCode(
 الوصف البصري: ${scene.visualPrompt}
 النص: ${scene.narration}
 أعد كود بايثون فقط دون شرح.`;
+
+  if (settings.aiProvider === 'openai_compatible') {
+    const raw = await callOpenAICompatibleText(settings, prompt);
+    return raw.replace(/^```[a-zA-Z]*\n?/, '').replace(/\n?```$/, '').trim();
+  }
+
+  const ai = getClient();
+  appendLog('info', engine, `Generating ${engine} code for Scene #${scene.index} via gemini-4-neon`);
 
   const response = await ai.models.generateContent({
     model: 'gemini-4-neon',
@@ -351,9 +555,7 @@ export async function distributeSfxWithAI(
   segments: TimedSegment[],
   scenes: ScenePlan[],
 ): Promise<SfxTrackItem[]> {
-  const ai = getClient();
-  appendLog('info', 'api', `Distributing smart SFX via gemini-4-hydrogen for ${scenes.length} scenes`);
-
+  const settings = loadSettings();
   const sceneSummary = segments
     .map((seg, i) => {
       const sc = scenes[i];
@@ -361,38 +563,55 @@ export async function distributeSfxWithAI(
     })
     .join('\n');
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-4-hydrogen',
-    contents: `وزّع مؤثرات صوتية ذكية ودقيقة زمنياً على المشاهد التالية باستخدام الكسور الزمنية المناسبة (0% - 100% داخل كل مشهد).
+  const sfxPrompt = `وزّع مؤثرات صوتية ذكية ودقيقة زمنياً على المشاهد التالية باستخدام الكسور الزمنية المناسبة (0% - 100% داخل كل مشهد).
 المؤثرات المدمجة المتاحة (presetKey):
 whoosh, cash_register, pop, ding, shock_hit, crowd_cheer, door_slam, typing, ambient_city
 
 المشاهد:
 ${sceneSummary}
 
-اختر من 4 إلى 8 مؤثرات فقط في النقاط الدرامية الأهم دون إفراط.`,
-    config: {
-      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: Type.ARRAY,
-        items: {
-          type: Type.OBJECT,
-          properties: {
-            name: { type: Type.STRING },
-            presetKey: { type: Type.STRING },
-            sceneIndex: { type: Type.INTEGER },
-            fractionPct: { type: Type.NUMBER },
-            triggerWord: { type: Type.STRING },
-            duration: { type: Type.NUMBER },
+اختر من 4 إلى 8 مؤثرات فقط في النقاط الدرامية الأهم دون إفراط.`;
+
+  let rawList: Array<Record<string, unknown>> = [];
+
+  if (settings.aiProvider === 'openai_compatible') {
+    const text = await callOpenAICompatibleText(
+      settings,
+      `${sfxPrompt}\nأعد JSON بالصيغة: {"items":[{"name":"...","presetKey":"whoosh","sceneIndex":1,"fractionPct":25,"triggerWord":"","duration":0.8}]}`,
+      true,
+    );
+    const parsed = JSON.parse(text || '{}');
+    rawList = Array.isArray(parsed) ? parsed : parsed.items || [];
+  } else {
+    const ai = getClient();
+    appendLog('info', 'api', `Distributing smart SFX via gemini-4-hydrogen for ${scenes.length} scenes`);
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-4-hydrogen',
+      contents: sfxPrompt,
+      config: {
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              name: { type: Type.STRING },
+              presetKey: { type: Type.STRING },
+              sceneIndex: { type: Type.INTEGER },
+              fractionPct: { type: Type.NUMBER },
+              triggerWord: { type: Type.STRING },
+              duration: { type: Type.NUMBER },
+            },
+            required: ['name', 'presetKey', 'sceneIndex', 'fractionPct', 'duration'],
           },
-          required: ['name', 'presetKey', 'sceneIndex', 'fractionPct', 'duration'],
         },
       },
-    },
-  });
+    });
 
-  const rawList = JSON.parse(response.text || '[]') as Array<Record<string, unknown>>;
+    rawList = JSON.parse(response.text || '[]') as Array<Record<string, unknown>>;
+  }
   const validPresets = new Set([
     'whoosh',
     'cash_register',

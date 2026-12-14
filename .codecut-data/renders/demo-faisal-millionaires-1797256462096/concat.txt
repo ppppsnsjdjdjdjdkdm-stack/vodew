@@ -1,6 +1,0 @@
-file '/app/applet/.codecut-data/renders/demo-faisal-millionaires-1797256462096/scene_1.mp4'
-file '/app/applet/.codecut-data/renders/demo-faisal-millionaires-1797256462096/scene_2.mp4'
-file '/app/applet/.codecut-data/renders/demo-faisal-millionaires-1797256462096/scene_3.mp4'
-file '/app/applet/.codecut-data/renders/demo-faisal-millionaires-1797256462096/scene_4.mp4'
-file '/app/applet/.codecut-data/renders/demo-faisal-millionaires-1797256462096/scene_5.mp4'
-file '/app/applet/.codecut-data/renders/demo-faisal-millionaires-1797256462096/scene_6.mp4'

@@ -1,5 +1,7 @@
 export type ThemeId = 'midnight' | 'forest' | 'daylight';
 
+export type LanguageId = 'ar' | 'en';
+
 export type WorkflowStep = 1 | 2 | 3 | 4 | 5 | 6;
 
 export type TranscriptFormat = 'srt' | 'vtt' | 'json' | 'numbered' | 'plain';
@@ -184,6 +186,9 @@ export interface ToolCheckResult {
   id: string;
   name: string;
   installed: boolean;
+  boundPermanently: boolean;
+  candidateCount: number;
+  canAutoInstall: boolean;
   version: string;
   path: string;
   installCmd: string;
@@ -200,6 +205,11 @@ export interface LogEntry {
 }
 
 export interface StudioSettings {
+  language: LanguageId;
+  aiProvider: 'gemini' | 'openai_compatible';
+  openaiBaseUrl: string;
+  openaiModel: string;
+  openaiKeyConfigured: boolean;
   githubRepo: string;
   githubBranch: string;
   exportResolution: '1920x1080' | '1280x720';
@@ -213,6 +223,7 @@ export interface StudioSettings {
     manim: string;
     hyperframes: string;
   };
+  boundToolVersions: Record<string, string>;
   geminiConfigured: boolean;
   activeTextModel: string;
   activeVisionModel: string;
