@@ -1,0 +1,6 @@
+{
+  "name": "CodeCut Studio",
+  "description": "استوديو إنتاج ومونتاج ذكي لصناعة فيديوهات أنيميشن ثنائية الأبعاد احترافية بالكود بالكامل (Code-to-Video).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

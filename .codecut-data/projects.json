@@ -1,0 +1,1019 @@
+[
+  {
+    "id": "demo-faisal-millionaires",
+    "name": "فيصل والمليونيرات (مشروع تجريبي)",
+    "isDemo": true,
+    "currentStep": 2,
+    "completedSteps": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "statusLabel": "فيديو جاهز ✓",
+    "videoReady": true,
+    "updatedAt": "١٤‏/١٢‏/٢٠٢٦",
+    "thumbnailType": "split_stage",
+    "ideaTopic": "قصة فيصل الذي احتفظ بمئة دولار فقط عندما أصبح الجميع مليونيرات فجأة",
+    "scriptRaw": "الناس كلها صارت مليونيرات في عشر دقائق!\nفي دقائق، المدينة كلها انقلبت احتفال، مديره رمى أوراق الشركة في الزبالة.\nراعي البقالة قفل محله ورمى المفتاح، وكتب على الباب مغلق للأبد.\nوحتى أخته نورة في نفس الساعة كانت داخلة المول تشتري أحدث آيفون برو ماكس وأغلى عطور ومكياج!\nإلا شخص واحد فقط، فيصل، رصيده ظل واقف على مية دولار بس!\nالكل ضحك عليه وقالوا إنه أغبى إنسان على وجه الأرض، لكنه كان عارف الحقيقة.",
+    "scriptClean": "الناس كلها صارت مليونيرات في عشر دقائق! في دقائق، المدينة كلها انقلبت احتفال، مديره رمى أوراق الشركة في الزبالة. راعي البقالة قفل محله ورمى المفتاح، وكتب على الباب مغلق للأبد. وحتى أخته نورة في نفس الساعة كانت داخلة المول تشتري أحدث آيفون برو ماكس وأغلى عطور ومكياج! إلا شخص واحد فقط، فيصل، رصيده ظل واقف على مية دولار بس! الكل ضحك عليه وقالوا إنه أغبى إنسان على وجه الأرض، لكنه كان عارف الحقيقة.",
+    "audio": {
+      "fileName": "faisal_narration_demo.wav",
+      "fileUrl": "/api/demo-audio",
+      "duration": 27,
+      "sampleRate": 44100,
+      "channels": 1,
+      "cleanedWithAutoEditor": true,
+      "waveformPeaks": [
+        0.35,
+        0.48,
+        0.39,
+        0.27,
+        0.27,
+        0.39,
+        0.48,
+        0.34,
+        0.18,
+        0.56,
+        0.91,
+        0.89,
+        0.53,
+        0.18,
+        0.36,
+        0.48,
+        0.39,
+        0.27,
+        0.27,
+        0.4,
+        0.48,
+        0.33,
+        0.18,
+        0.58,
+        0.91,
+        0.89,
+        0.51,
+        0.18,
+        0.37,
+        0.48,
+        0.38,
+        0.26,
+        0.28,
+        0.4,
+        0.48,
+        0.32,
+        0.18,
+        0.59,
+        0.92,
+        0.88,
+        0.5,
+        0.18,
+        0.38,
+        0.48,
+        0.37,
+        0.26,
+        0.28,
+        0.41,
+        0.48,
+        0.31,
+        0.18,
+        0.61,
+        0.92,
+        0.87,
+        0.48,
+        0.18,
+        0.39,
+        0.48,
+        0.37,
+        0.26,
+        0.28,
+        0.41,
+        0.48,
+        0.3,
+        0.18,
+        0.63,
+        0.93,
+        0.86,
+        0.46,
+        0.18,
+        0.4,
+        0.47,
+        0.36,
+        0.26,
+        0.29,
+        0.42,
+        0.47,
+        0.29,
+        0.18,
+        0.64
+      ]
+    },
+    "transcriptRaw": "1\n00:00:00,000 --> 00:00:04,200\nالناس كلها صارت مليونيرات في عشر دقائق!\n\n2\n00:00:04,200 --> 00:00:08,800\nفي دقائق، المدينة كلها انقلبت احتفال، مديره رمى أوراق الشركة في الزبالة.\n\n3\n00:00:08,800 --> 00:00:13,200\nراعي البقالة قفل محله ورمى المفتاح، وكتب على الباب مغلق للأبد.\n\n4\n00:00:13,200 --> 00:00:18,400\nوحتى أخته نورة في نفس الساعة كانت داخلة المول تشتري أحدث آيفون برو ماكس وأغلى عطور ومكياج!\n\n5\n00:00:18,400 --> 00:00:22,600\nإلا شخص واحد فقط، فيصل، رصيده ظل واقف على مية دولار بس!\n\n6\n00:00:22,600 --> 00:00:27,000\nالكل ضحك عليه وقالوا إنه أغبى إنسان على وجه الأرض، لكنه كان عارف الحقيقة.",
+    "timingAnalysis": {
+      "format": "srt",
+      "audioDuration": 27,
+      "totalWords": 73,
+      "totalChars": 324,
+      "wordsPerSecond": 2.704,
+      "charsPerSecond": 12,
+      "driftCorrectedSec": 0,
+      "segments": [
+        {
+          "index": 1,
+          "text": "الناس كلها صارت مليونيرات في عشر دقائق!",
+          "start": 0,
+          "end": 4.2,
+          "duration": 4.2,
+          "wordCount": 7,
+          "charCount": 33,
+          "words": [
+            {
+              "word": "الناس",
+              "start": 0,
+              "end": 0.636
+            },
+            {
+              "word": "كلها",
+              "start": 0.636,
+              "end": 1.145
+            },
+            {
+              "word": "صارت",
+              "start": 1.145,
+              "end": 1.655
+            },
+            {
+              "word": "مليونيرات",
+              "start": 1.655,
+              "end": 2.8
+            },
+            {
+              "word": "في",
+              "start": 2.8,
+              "end": 3.055
+            },
+            {
+              "word": "عشر",
+              "start": 3.055,
+              "end": 3.436
+            },
+            {
+              "word": "دقائق!",
+              "start": 3.436,
+              "end": 4.2
+            }
+          ],
+          "fractions": {
+            "firstThird": [
+              0,
+              1.4
+            ],
+            "secondThird": [
+              1.4,
+              2.8
+            ],
+            "finalThird": [
+              2.8,
+              4.2
+            ]
+          }
+        },
+        {
+          "index": 2,
+          "text": "في دقائق، المدينة كلها انقلبت احتفال، مديره رمى أوراق الشركة في الزبالة.",
+          "start": 4.2,
+          "end": 8.8,
+          "duration": 4.6,
+          "wordCount": 12,
+          "charCount": 61,
+          "words": [
+            {
+              "word": "في",
+              "start": 4.2,
+              "end": 4.351
+            },
+            {
+              "word": "دقائق،",
+              "start": 4.351,
+              "end": 4.803
+            },
+            {
+              "word": "المدينة",
+              "start": 4.803,
+              "end": 5.331
+            },
+            {
+              "word": "كلها",
+              "start": 5.331,
+              "end": 5.633
+            },
+            {
+              "word": "انقلبت",
+              "start": 5.633,
+              "end": 6.085
+            },
+            {
+              "word": "احتفال،",
+              "start": 6.085,
+              "end": 6.613
+            },
+            {
+              "word": "مديره",
+              "start": 6.613,
+              "end": 6.99
+            },
+            {
+              "word": "رمى",
+              "start": 6.99,
+              "end": 7.216
+            },
+            {
+              "word": "أوراق",
+              "start": 7.216,
+              "end": 7.593
+            },
+            {
+              "word": "الشركة",
+              "start": 7.593,
+              "end": 8.046
+            },
+            {
+              "word": "في",
+              "start": 8.046,
+              "end": 8.197
+            },
+            {
+              "word": "الزبالة.",
+              "start": 8.197,
+              "end": 8.8
+            }
+          ],
+          "fractions": {
+            "firstThird": [
+              4.2,
+              5.733
+            ],
+            "secondThird": [
+              5.733,
+              7.267
+            ],
+            "finalThird": [
+              7.267,
+              8.8
+            ]
+          }
+        },
+        {
+          "index": 3,
+          "text": "راعي البقالة قفل محله ورمى المفتاح، وكتب على الباب مغلق للأبد.",
+          "start": 8.8,
+          "end": 13.2,
+          "duration": 4.4,
+          "wordCount": 11,
+          "charCount": 52,
+          "words": [
+            {
+              "word": "راعي",
+              "start": 8.8,
+              "end": 9.138
+            },
+            {
+              "word": "البقالة",
+              "start": 9.138,
+              "end": 9.731
+            },
+            {
+              "word": "قفل",
+              "start": 9.731,
+              "end": 9.985
+            },
+            {
+              "word": "محله",
+              "start": 9.985,
+              "end": 10.323
+            },
+            {
+              "word": "ورمى",
+              "start": 10.323,
+              "end": 10.662
+            },
+            {
+              "word": "المفتاح،",
+              "start": 10.662,
+              "end": 11.338
+            },
+            {
+              "word": "وكتب",
+              "start": 11.338,
+              "end": 11.677
+            },
+            {
+              "word": "على",
+              "start": 11.677,
+              "end": 11.931
+            },
+            {
+              "word": "الباب",
+              "start": 11.931,
+              "end": 12.354
+            },
+            {
+              "word": "مغلق",
+              "start": 12.354,
+              "end": 12.692
+            },
+            {
+              "word": "للأبد.",
+              "start": 12.692,
+              "end": 13.2
+            }
+          ],
+          "fractions": {
+            "firstThird": [
+              8.8,
+              10.267
+            ],
+            "secondThird": [
+              10.267,
+              11.733
+            ],
+            "finalThird": [
+              11.733,
+              13.2
+            ]
+          }
+        },
+        {
+          "index": 4,
+          "text": "وحتى أخته نورة في نفس الساعة كانت داخلة المول تشتري أحدث آيفون برو ماكس وأغلى عطور ومكياج!",
+          "start": 13.2,
+          "end": 18.4,
+          "duration": 5.2,
+          "wordCount": 17,
+          "charCount": 74,
+          "words": [
+            {
+              "word": "وحتى",
+              "start": 13.2,
+              "end": 13.481
+            },
+            {
+              "word": "أخته",
+              "start": 13.481,
+              "end": 13.762
+            },
+            {
+              "word": "نورة",
+              "start": 13.762,
+              "end": 14.043
+            },
+            {
+              "word": "في",
+              "start": 14.043,
+              "end": 14.184
+            },
+            {
+              "word": "نفس",
+              "start": 14.184,
+              "end": 14.395
+            },
+            {
+              "word": "الساعة",
+              "start": 14.395,
+              "end": 14.816
+            },
+            {
+              "word": "كانت",
+              "start": 14.816,
+              "end": 15.097
+            },
+            {
+              "word": "داخلة",
+              "start": 15.097,
+              "end": 15.449
+            },
+            {
+              "word": "المول",
+              "start": 15.449,
+              "end": 15.8
+            },
+            {
+              "word": "تشتري",
+              "start": 15.8,
+              "end": 16.151
+            },
+            {
+              "word": "أحدث",
+              "start": 16.151,
+              "end": 16.432
+            },
+            {
+              "word": "آيفون",
+              "start": 16.432,
+              "end": 16.784
+            },
+            {
+              "word": "برو",
+              "start": 16.784,
+              "end": 16.995
+            },
+            {
+              "word": "ماكس",
+              "start": 16.995,
+              "end": 17.276
+            },
+            {
+              "word": "وأغلى",
+              "start": 17.276,
+              "end": 17.627
+            },
+            {
+              "word": "عطور",
+              "start": 17.627,
+              "end": 17.908
+            },
+            {
+              "word": "ومكياج!",
+              "start": 17.908,
+              "end": 18.4
+            }
+          ],
+          "fractions": {
+            "firstThird": [
+              13.2,
+              14.933
+            ],
+            "secondThird": [
+              14.933,
+              16.667
+            ],
+            "finalThird": [
+              16.667,
+              18.4
+            ]
+          }
+        },
+        {
+          "index": 5,
+          "text": "إلا شخص واحد فقط، فيصل، رصيده ظل واقف على مية دولار بس!",
+          "start": 18.4,
+          "end": 22.6,
+          "duration": 4.2,
+          "wordCount": 12,
+          "charCount": 44,
+          "words": [
+            {
+              "word": "إلا",
+              "start": 18.4,
+              "end": 18.686
+            },
+            {
+              "word": "شخص",
+              "start": 18.686,
+              "end": 18.973
+            },
+            {
+              "word": "واحد",
+              "start": 18.973,
+              "end": 19.355
+            },
+            {
+              "word": "فقط،",
+              "start": 19.355,
+              "end": 19.736
+            },
+            {
+              "word": "فيصل،",
+              "start": 19.736,
+              "end": 20.214
+            },
+            {
+              "word": "رصيده",
+              "start": 20.214,
+              "end": 20.691
+            },
+            {
+              "word": "ظل",
+              "start": 20.691,
+              "end": 20.882
+            },
+            {
+              "word": "واقف",
+              "start": 20.882,
+              "end": 21.264
+            },
+            {
+              "word": "على",
+              "start": 21.264,
+              "end": 21.55
+            },
+            {
+              "word": "مية",
+              "start": 21.55,
+              "end": 21.836
+            },
+            {
+              "word": "دولار",
+              "start": 21.836,
+              "end": 22.314
+            },
+            {
+              "word": "بس!",
+              "start": 22.314,
+              "end": 22.6
+            }
+          ],
+          "fractions": {
+            "firstThird": [
+              18.4,
+              19.8
+            ],
+            "secondThird": [
+              19.8,
+              21.2
+            ],
+            "finalThird": [
+              21.2,
+              22.6
+            ]
+          }
+        },
+        {
+          "index": 6,
+          "text": "الكل ضحك عليه وقالوا إنه أغبى إنسان على وجه الأرض، لكنه كان عارف الحقيقة.",
+          "start": 22.6,
+          "end": 27,
+          "duration": 4.4,
+          "wordCount": 14,
+          "charCount": 60,
+          "words": [
+            {
+              "word": "الكل",
+              "start": 22.6,
+              "end": 22.893
+            },
+            {
+              "word": "ضحك",
+              "start": 22.893,
+              "end": 23.113
+            },
+            {
+              "word": "عليه",
+              "start": 23.113,
+              "end": 23.407
+            },
+            {
+              "word": "وقالوا",
+              "start": 23.407,
+              "end": 23.847
+            },
+            {
+              "word": "إنه",
+              "start": 23.847,
+              "end": 24.067
+            },
+            {
+              "word": "أغبى",
+              "start": 24.067,
+              "end": 24.36
+            },
+            {
+              "word": "إنسان",
+              "start": 24.36,
+              "end": 24.727
+            },
+            {
+              "word": "على",
+              "start": 24.727,
+              "end": 24.947
+            },
+            {
+              "word": "وجه",
+              "start": 24.947,
+              "end": 25.167
+            },
+            {
+              "word": "الأرض،",
+              "start": 25.167,
+              "end": 25.607
+            },
+            {
+              "word": "لكنه",
+              "start": 25.607,
+              "end": 25.9
+            },
+            {
+              "word": "كان",
+              "start": 25.9,
+              "end": 26.12
+            },
+            {
+              "word": "عارف",
+              "start": 26.12,
+              "end": 26.413
+            },
+            {
+              "word": "الحقيقة.",
+              "start": 26.413,
+              "end": 27
+            }
+          ],
+          "fractions": {
+            "firstThird": [
+              22.6,
+              24.067
+            ],
+            "secondThird": [
+              24.067,
+              25.533
+            ],
+            "finalThird": [
+              25.533,
+              27
+            ]
+          }
+        }
+      ]
+    },
+    "scenes": [
+      {
+        "index": 1,
+        "title": "انقسام الشاشة الثلاثي: الجميع مليونيرات",
+        "narration": "الناس كلها صارت مليونيرات في عشر دقائق!",
+        "highlightedKeywords": [
+          "الناس",
+          "مليونيرات"
+        ],
+        "start": 0,
+        "end": 4.2,
+        "cameraMotion": "split_3way",
+        "environment": "split_stage",
+        "hudLabel": "اليوم الأول | 07:07 صباحاً",
+        "characterName": "أهل المدينة",
+        "characterMood": "happy",
+        "calloutText": "مليونيرات!",
+        "shopSigns": [
+          "صيدلية",
+          "مطعم",
+          "إلكترونيات"
+        ],
+        "particles": "money",
+        "visualPrompt": "تقسيم الشاشة ثلاثياً (3-Way Split Screen) بأسلوب كرتوني 2D بخطوط سوداء عريضة وتلوين Cel-Shaded، تظهر فيه شخصيات تحتفل بتساقط أوراق النقود الخضراء مع لافتة صفراء بارزة في الأعلى \"مليونيرات!\"",
+        "safeZoneMarginPct": 6,
+        "renderEngine": "hyperframes",
+        "qaStatus": "passed",
+        "qaNotes": "جميع العناصر الثلاثية ولافتة العنوان داخل منطقة الأمان 16:9.",
+        "elements": [
+          {
+            "id": "s1-e1",
+            "type": "split_panel",
+            "label": "لوحة الاحتفال الثلاثية",
+            "xPct": 8,
+            "yPct": 14,
+            "wPct": 84,
+            "hPct": 60,
+            "enterAtFraction": 0
+          },
+          {
+            "id": "s1-e2",
+            "type": "callout",
+            "label": "شارة مليونيرات",
+            "xPct": 36,
+            "yPct": 14,
+            "wPct": 28,
+            "hPct": 12,
+            "enterAtFraction": 0.15
+          }
+        ],
+        "generatedCode": "<!-- HyperFrames 2D Scene #1: انقسام الشاشة الثلاثي: الجميع مليونيرات (0.0s - 4.2s) -->\n<div class=\"hf-stage\" data-scene=\"1\" data-motion=\"split_3way\" data-duration=\"4.20s\">\n  <div class=\"hf-sky-layer\"></div>\n  <div class=\"hf-city-parallax\">\n    <div class=\"hf-shops-row\">\n      <div class=\"shop-sign\">صيدلية</div>\n      <div class=\"shop-sign\">مطعم</div>\n      <div class=\"shop-sign\">إلكترونيات</div>\n    </div>\n  </div>\n  <div class=\"hf-safe-zone\" style=\"inset: 11% 6% 21% 6%;\">\n    <div class=\"hf-character\" data-mood=\"happy\">\n      <div class=\"hf-char-tag\">أهل المدينة · </div>\n    </div>\n    <div class=\"hf-callout-pop\">مليونيرات!</div>\n  </div>\n  <div class=\"hf-hud-top-left\">● مباشر | اليوم الأول | 07:07 صباحاً</div>\n  <div class=\"hf-narrator-circle\">الراوي</div>\n  <div class=\"hf-lower-third\">الناس كلها صارت مليونيرات في عشر دقائق!</div>\n</div>"
+      },
+      {
+        "index": 2,
+        "title": "مكتب المدير ورمي أوراق الشركة",
+        "narration": "في دقائق، المدينة كلها انقلبت احتفال، مديره رمى أوراق الشركة في الزبالة.",
+        "highlightedKeywords": [
+          "انقلبت",
+          "أوراق"
+        ],
+        "start": 4.2,
+        "end": 8.8,
+        "cameraMotion": "zoom_in",
+        "environment": "office",
+        "hudLabel": "اليوم الأول | 07:04 صباحاً",
+        "characterName": "المدير",
+        "characterAge": "45 سنة",
+        "characterMood": "smug",
+        "calloutText": "+1,000,000$",
+        "shopSigns": [
+          "الراشد",
+          "المدير"
+        ],
+        "particles": "money",
+        "visualPrompt": "مكتب حديث بنوافذ زجاجية تطل على المدينة، المدير ببدلة رسمية ونظارة ذهبية يبتسم بحماس ويرمي أوراق العمل في الهواء نحو سلة المهملات مع تطاير الأوراق النقدية.",
+        "safeZoneMarginPct": 6,
+        "renderEngine": "hyperframes",
+        "qaStatus": "passed",
+        "qaNotes": "متوافق مع Safe-Zone ولا يتعارض مع صورة الراوي.",
+        "elements": [
+          {
+            "id": "s2-e1",
+            "type": "character",
+            "label": "المدير في المكتب",
+            "xPct": 30,
+            "yPct": 20,
+            "wPct": 38,
+            "hPct": 54,
+            "enterAtFraction": 0
+          },
+          {
+            "id": "s2-e2",
+            "type": "callout",
+            "label": "بطاقة المدير",
+            "xPct": 14,
+            "yPct": 18,
+            "wPct": 18,
+            "hPct": 11,
+            "enterAtFraction": 0.25
+          }
+        ],
+        "generatedCode": "<!-- HyperFrames 2D Scene #2: مكتب المدير ورمي أوراق الشركة (4.2s - 8.8s) -->\n<div class=\"hf-stage\" data-scene=\"2\" data-motion=\"zoom_in\" data-duration=\"4.60s\">\n  <div class=\"hf-sky-layer\"></div>\n  <div class=\"hf-city-parallax\">\n    <div class=\"hf-shops-row\">\n      <div class=\"shop-sign\">الراشد</div>\n      <div class=\"shop-sign\">المدير</div>\n    </div>\n  </div>\n  <div class=\"hf-safe-zone\" style=\"inset: 11% 6% 21% 6%;\">\n    <div class=\"hf-character\" data-mood=\"smug\">\n      <div class=\"hf-char-tag\">المدير · 45 سنة</div>\n    </div>\n    <div class=\"hf-callout-pop\">+1,000,000$</div>\n  </div>\n  <div class=\"hf-hud-top-left\">● مباشر | اليوم الأول | 07:04 صباحاً</div>\n  <div class=\"hf-narrator-circle\">الراوي</div>\n  <div class=\"hf-lower-third\">في دقائق، المدينة كلها انقلبت احتفال، مديره رمى أوراق الشركة في الزبالة.</div>\n</div>"
+      },
+      {
+        "index": 3,
+        "title": "راعي البقالة يغلق محله",
+        "narration": "راعي البقالة قفل محله ورمى المفتاح، وكتب على الباب مغلق للأبد.",
+        "highlightedKeywords": [
+          "قفل",
+          "مغلق"
+        ],
+        "start": 8.8,
+        "end": 13.2,
+        "cameraMotion": "pan_left",
+        "environment": "grocery",
+        "hudLabel": "اليوم الأول | 07:04 صباحاً",
+        "characterName": "راعي البقالة",
+        "characterMood": "happy",
+        "calloutText": "مغلق",
+        "shopSigns": [
+          "بقالة السعادة",
+          "مخبز الحارة",
+          "شاورما الحي"
+        ],
+        "particles": "none",
+        "visualPrompt": "واجهة شارع تجاري عربي بثلاثة محلات متجاورة (بقالة السعادة، مخبز الحارة، شاورما الحي)، البائع بمريول أخضر يلوّح بيده ويرفع لافتة حمراء مكتوب عليها \"مغلق\".",
+        "safeZoneMarginPct": 6,
+        "renderEngine": "hyperframes",
+        "qaStatus": "passed",
+        "qaNotes": "اللافتات العربية واضحة وضمن الإطار الآمن.",
+        "elements": [
+          {
+            "id": "s3-e1",
+            "type": "character",
+            "label": "راعي البقالة",
+            "xPct": 34,
+            "yPct": 24,
+            "wPct": 32,
+            "hPct": 50,
+            "enterAtFraction": 0
+          },
+          {
+            "id": "s3-e2",
+            "type": "callout",
+            "label": "لوحة مغلق الحمراء",
+            "xPct": 58,
+            "yPct": 42,
+            "wPct": 20,
+            "hPct": 14,
+            "enterAtFraction": 0.55
+          }
+        ],
+        "generatedCode": "<!-- HyperFrames 2D Scene #3: راعي البقالة يغلق محله (8.8s - 13.2s) -->\n<div class=\"hf-stage\" data-scene=\"3\" data-motion=\"pan_left\" data-duration=\"4.40s\">\n  <div class=\"hf-sky-layer\"></div>\n  <div class=\"hf-city-parallax\">\n    <div class=\"hf-shops-row\">\n      <div class=\"shop-sign\">بقالة السعادة</div>\n      <div class=\"shop-sign\">مخبز الحارة</div>\n      <div class=\"shop-sign\">شاورما الحي</div>\n    </div>\n  </div>\n  <div class=\"hf-safe-zone\" style=\"inset: 11% 6% 21% 6%;\">\n    <div class=\"hf-character\" data-mood=\"happy\">\n      <div class=\"hf-char-tag\">راعي البقالة · </div>\n    </div>\n    <div class=\"hf-callout-pop\">مغلق</div>\n  </div>\n  <div class=\"hf-hud-top-left\">● مباشر | اليوم الأول | 07:04 صباحاً</div>\n  <div class=\"hf-narrator-circle\">الراوي</div>\n  <div class=\"hf-lower-third\">راعي البقالة قفل محله ورمى المفتاح، وكتب على الباب مغلق للأبد.</div>\n</div>"
+      },
+      {
+        "index": 4,
+        "title": "نورة تتسوق في المول التجاري",
+        "narration": "وحتى أخته نورة في نفس الساعة كانت داخلة المول تشتري أحدث آيفون برو ماكس وأغلى عطور ومكياج!",
+        "highlightedKeywords": [
+          "نورة",
+          "آيفون"
+        ],
+        "start": 13.2,
+        "end": 18.4,
+        "cameraMotion": "zoom_in",
+        "environment": "mall",
+        "hudLabel": "اليوم الأول | 07:07 صباحاً",
+        "characterName": "نورة",
+        "characterAge": "أخته • 20 سنة",
+        "characterMood": "happy",
+        "calloutText": "أحدث آيفون!",
+        "shopSigns": [
+          "مجوهرات",
+          "عطور"
+        ],
+        "particles": "sparkles",
+        "visualPrompt": "داخل مركز تسوق مضيء بخلفيات محلات مجوهرات وعطور بألوان دافئة، نورة تحمل حقائب التسوق وتعرض علبة هاتف جديدة بسعادة غامرة مع بطاقة تعريف \"نورة • أخته 20 سنة\".",
+        "safeZoneMarginPct": 6,
+        "renderEngine": "hyperframes",
+        "qaStatus": "passed",
+        "qaNotes": "تباين ممتاز بين بطاقة التعريف واللافتات.",
+        "elements": [
+          {
+            "id": "s4-e1",
+            "type": "character",
+            "label": "نورة في المول",
+            "xPct": 33,
+            "yPct": 20,
+            "wPct": 34,
+            "hPct": 55,
+            "enterAtFraction": 0
+          },
+          {
+            "id": "s4-e2",
+            "type": "callout",
+            "label": "أحدث آيفون",
+            "xPct": 38,
+            "yPct": 13,
+            "wPct": 24,
+            "hPct": 10,
+            "enterAtFraction": 0.45
+          }
+        ],
+        "generatedCode": "<!-- HyperFrames 2D Scene #4: نورة تتسوق في المول التجاري (13.2s - 18.4s) -->\n<div class=\"hf-stage\" data-scene=\"4\" data-motion=\"zoom_in\" data-duration=\"5.20s\">\n  <div class=\"hf-sky-layer\"></div>\n  <div class=\"hf-city-parallax\">\n    <div class=\"hf-shops-row\">\n      <div class=\"shop-sign\">مجوهرات</div>\n      <div class=\"shop-sign\">عطور</div>\n    </div>\n  </div>\n  <div class=\"hf-safe-zone\" style=\"inset: 11% 6% 21% 6%;\">\n    <div class=\"hf-character\" data-mood=\"happy\">\n      <div class=\"hf-char-tag\">نورة · أخته • 20 سنة</div>\n    </div>\n    <div class=\"hf-callout-pop\">أحدث آيفون!</div>\n  </div>\n  <div class=\"hf-hud-top-left\">● مباشر | اليوم الأول | 07:07 صباحاً</div>\n  <div class=\"hf-narrator-circle\">الراوي</div>\n  <div class=\"hf-lower-third\">وحتى أخته نورة في نفس الساعة كانت داخلة المول تشتري أحدث آيفون برو ماكس وأغلى عطور ومكياج!</div>\n</div>"
+      },
+      {
+        "index": 5,
+        "title": "غرفة فيصل ورصيد المئة دولار",
+        "narration": "إلا شخص واحد فقط، فيصل، رصيده ظل واقف على مية دولار بس!",
+        "highlightedKeywords": [
+          "فيصل",
+          "دولار"
+        ],
+        "start": 18.4,
+        "end": 22.6,
+        "cameraMotion": "zoom_in",
+        "environment": "bank_phone",
+        "hudLabel": "اليوم الأول | 07:10 صباحاً",
+        "hudCounter": "رصيد فيصل: 100$",
+        "characterName": "فيصل",
+        "characterAge": "23 سنة",
+        "characterMood": "determined",
+        "calloutText": "$100.00",
+        "shopSigns": [
+          "الرصيد المتاح"
+        ],
+        "particles": "none",
+        "visualPrompt": "لقطة قريبة لهاتف فيصل في غرفته الهادئة ليلاً، شاشة التطبيق البنكي تعرض الرصيد المتاح $100.00 بوضوح تام، بينما يظهر في الخلفية السرير والنافذة المطلة على أضواء المدينة.",
+        "safeZoneMarginPct": 6,
+        "renderEngine": "hyperframes",
+        "qaStatus": "passed",
+        "qaNotes": "تم التحقق من وضوح رقم $100.00 على شاشة الهاتف.",
+        "elements": [
+          {
+            "id": "s5-e1",
+            "type": "prop",
+            "label": "هاتف الرصيد البنكي",
+            "xPct": 36,
+            "yPct": 15,
+            "wPct": 28,
+            "hPct": 60,
+            "enterAtFraction": 0.1
+          },
+          {
+            "id": "s5-e2",
+            "type": "character",
+            "label": "فيصل",
+            "xPct": 14,
+            "yPct": 26,
+            "wPct": 22,
+            "hPct": 48,
+            "enterAtFraction": 0
+          }
+        ],
+        "generatedCode": "<!-- HyperFrames 2D Scene #5: غرفة فيصل ورصيد المئة دولار (18.4s - 22.6s) -->\n<div class=\"hf-stage\" data-scene=\"5\" data-motion=\"zoom_in\" data-duration=\"4.20s\">\n  <div class=\"hf-sky-layer\"></div>\n  <div class=\"hf-city-parallax\">\n    <div class=\"hf-shops-row\">\n      <div class=\"shop-sign\">الرصيد المتاح</div>\n    </div>\n  </div>\n  <div class=\"hf-safe-zone\" style=\"inset: 11% 6% 21% 6%;\">\n    <div class=\"hf-character\" data-mood=\"determined\">\n      <div class=\"hf-char-tag\">فيصل · 23 سنة</div>\n    </div>\n    <div class=\"hf-callout-pop\">$100.00</div>\n  </div>\n  <div class=\"hf-hud-top-left\">● مباشر | اليوم الأول | 07:10 صباحاً</div>\n  <div class=\"hf-narrator-circle\">الراوي</div>\n  <div class=\"hf-lower-third\">إلا شخص واحد فقط، فيصل، رصيده ظل واقف على مية دولار بس!</div>\n</div>"
+      },
+      {
+        "index": 6,
+        "title": "سخرية الناس وثقة فيصل",
+        "narration": "الكل ضحك عليه وقالوا إنه أغبى إنسان على وجه الأرض، لكنه كان عارف الحقيقة.",
+        "highlightedKeywords": [
+          "أغبى",
+          "الحقيقة"
+        ],
+        "start": 22.6,
+        "end": 27,
+        "cameraMotion": "zoom_out",
+        "environment": "city_street",
+        "hudLabel": "اليوم الأول | 07:10 صباحاً",
+        "hudCounter": "رصيد فيصل: 100$",
+        "characterName": "فيصل",
+        "characterAge": "23 سنة",
+        "characterMood": "smug",
+        "calloutText": "أغبى إنسان!؟",
+        "shopSigns": [
+          "+1,000,000$",
+          "مليونيرات"
+        ],
+        "particles": "money",
+        "visualPrompt": "فيصل في المقدمة يبتسم بثقة ويمسك هاتفه ($100.00) بينما في الخلفية يضحك الأغنياء وسط تطاير الأوراق النقدية الخضراء وفقاعة نصية صفراء \"أغبى إنسان!؟\" في الأعلى.",
+        "safeZoneMarginPct": 6,
+        "renderEngine": "hyperframes",
+        "qaStatus": "passed",
+        "qaNotes": "توازن بصري مثالي بين المقدمة والخلفية.",
+        "elements": [
+          {
+            "id": "s6-e1",
+            "type": "character",
+            "label": "فيصل الواثق",
+            "xPct": 35,
+            "yPct": 20,
+            "wPct": 32,
+            "hPct": 56,
+            "enterAtFraction": 0
+          },
+          {
+            "id": "s6-e2",
+            "type": "callout",
+            "label": "أغبى إنسان!؟",
+            "xPct": 18,
+            "yPct": 16,
+            "wPct": 24,
+            "hPct": 12,
+            "enterAtFraction": 0.3
+          }
+        ],
+        "generatedCode": "<!-- HyperFrames 2D Scene #6: سخرية الناس وثقة فيصل (22.6s - 27.0s) -->\n<div class=\"hf-stage\" data-scene=\"6\" data-motion=\"zoom_out\" data-duration=\"4.40s\">\n  <div class=\"hf-sky-layer\"></div>\n  <div class=\"hf-city-parallax\">\n    <div class=\"hf-shops-row\">\n      <div class=\"shop-sign\">+1,000,000$</div>\n      <div class=\"shop-sign\">مليونيرات</div>\n    </div>\n  </div>\n  <div class=\"hf-safe-zone\" style=\"inset: 11% 6% 21% 6%;\">\n    <div class=\"hf-character\" data-mood=\"smug\">\n      <div class=\"hf-char-tag\">فيصل · 23 سنة</div>\n    </div>\n    <div class=\"hf-callout-pop\">أغبى إنسان!؟</div>\n  </div>\n  <div class=\"hf-hud-top-left\">● مباشر | اليوم الأول | 07:10 صباحاً</div>\n  <div class=\"hf-narrator-circle\">الراوي</div>\n  <div class=\"hf-lower-third\">الكل ضحك عليه وقالوا إنه أغبى إنسان على وجه الأرض، لكنه كان عارف الحقيقة.</div>\n</div>"
+      }
+    ],
+    "sfxItems": [
+      {
+        "id": "sfx-1",
+        "name": "انفجار كاش ومليونيرات",
+        "sourceType": "ai",
+        "presetKey": "cash_register",
+        "sceneIndex": 1,
+        "fractionLabel": "الثلث الأول (12%)",
+        "triggerWord": "مليونيرات",
+        "time": 0.5,
+        "duration": 1.1,
+        "gain": 0.36
+      },
+      {
+        "id": "sfx-2",
+        "name": "تطاير أوراق وانتقال سريع",
+        "sourceType": "ai",
+        "presetKey": "whoosh",
+        "sceneIndex": 2,
+        "fractionLabel": "الثلث الثاني (48%)",
+        "triggerWord": "أوراق",
+        "time": 6.4,
+        "duration": 0.7,
+        "gain": 0.32
+      },
+      {
+        "id": "sfx-3",
+        "name": "إغلاق باب البقالة",
+        "sourceType": "ai",
+        "presetKey": "door_slam",
+        "sceneIndex": 3,
+        "fractionLabel": "الثلث الثاني (55%)",
+        "triggerWord": "مغلق",
+        "time": 11.2,
+        "duration": 0.8,
+        "gain": 0.38
+      },
+      {
+        "id": "sfx-4",
+        "name": "ظهور بطاقة هاتف نورة",
+        "sourceType": "ai",
+        "presetKey": "pop",
+        "sceneIndex": 4,
+        "fractionLabel": "الثلث الأول (30%)",
+        "triggerWord": "آيفون",
+        "time": 14.8,
+        "duration": 0.5,
+        "gain": 0.3
+      },
+      {
+        "id": "sfx-5",
+        "name": "صدمة رصيد 100 دولار",
+        "sourceType": "ai",
+        "presetKey": "shock_hit",
+        "sceneIndex": 5,
+        "fractionLabel": "الثلث الأخير (72%)",
+        "triggerWord": "دولار",
+        "time": 21.4,
+        "duration": 1.2,
+        "gain": 0.39
+      }
+    ],
+    "customSfxLibrary": [],
+    "audioProtection": {
+      "masterSfxLevel": 25,
+      "maxCeilingPct": 39,
+      "autoDucking": true,
+      "duckingReductionPct": 55
+    },
+    "exportResolution": "1920x1080",
+    "exportFps": 30,
+    "exportedVideoUrl": "/renders/codecut_demo-faisal-millionaires_1797256467046.mp4"
+  }
+]

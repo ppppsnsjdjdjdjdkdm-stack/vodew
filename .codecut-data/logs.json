@@ -1,0 +1,23 @@
+[
+  {
+    "id": "log-1797256468671-j0tt9",
+    "timestamp": "2026-12-14T13:54:28.671Z",
+    "level": "success",
+    "category": "ffmpeg",
+    "message": "Rendered final 16:9 MP4: codecut_demo-faisal-millionaires_1797256467046.mp4"
+  },
+  {
+    "id": "log-1797256445169-9zz7a",
+    "timestamp": "2026-12-14T13:54:05.169Z",
+    "level": "info",
+    "category": "system",
+    "message": "CodeCut Studio server started on http://0.0.0.0:3000"
+  },
+  {
+    "id": "log-1797256357675-72756",
+    "timestamp": "2026-12-14T13:52:37.675Z",
+    "level": "info",
+    "category": "system",
+    "message": "CodeCut Studio server started on http://0.0.0.0:3000"
+  }
+]

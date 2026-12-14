@@ -1,0 +1,18 @@
+{
+  "githubRepo": "codecut-studio/codecut",
+  "githubBranch": "main",
+  "exportResolution": "1920x1080",
+  "exportFps": 30,
+  "toolPaths": {
+    "node": "node",
+    "python": "python3",
+    "ffmpeg": "ffmpeg",
+    "ffprobe": "ffprobe",
+    "autoEditor": "auto-editor",
+    "manim": "manim",
+    "hyperframes": "hyperframes"
+  },
+  "geminiConfigured": true,
+  "activeTextModel": "gemini-4-hydrogen",
+  "activeVisionModel": "gemini-4-neon"
+}
